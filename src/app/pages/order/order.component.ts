@@ -4,6 +4,26 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CustomerOrder, OrderService } from './order.service';
 
+type OrderFilter = 'all' | 'active' | 'done';
+
+// Status → step on the tracker (-1 = cancelled)
+const STATUS_STEP: Record<string, number> = {
+  pending: 0,
+  pendiente: 0,
+  confirmed: 1,
+  confirmado: 1,
+  approved: 1,
+  processing: 2,
+  preparing: 2,
+  shipped: 3,
+  in_transit: 3,
+  delivered: 4,
+  entregado: 4,
+  completed: 4,
+  cancelled: -1,
+  canceled: -1
+};
+
 @Component({
   selector: 'app-order',
   templateUrl: './order.component.html',
@@ -14,6 +34,16 @@ export class OrderComponent implements OnInit {
   isLoading = false;
   errorMessage = '';
   needsLogin = false;
+  filter: OrderFilter = 'all';
+
+  readonly steps = ['Recibido', 'Confirmado', 'Preparando', 'En camino', 'Entregado'];
+  readonly filters: { value: OrderFilter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 'active', label: 'En curso' },
+    { value: 'done', label: 'Finalizados' }
+  ];
+
+  private readonly dateFormat = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
 
   constructor(
     public authService: AuthService,
@@ -32,6 +62,34 @@ export class OrderComponent implements OnInit {
   get initials(): string {
     const name = this.displayName.trim();
     return name.charAt(0).toUpperCase() || 'G';
+  }
+
+  get filteredOrders(): CustomerOrder[] {
+    return this.orders.filter(order => this.matchesFilter(order, this.filter));
+  }
+
+  get activeCount(): number {
+    return this.countFor('active');
+  }
+
+  get deliveredCount(): number {
+    return this.orders.filter(order => this.stepIndex(order) === this.steps.length - 1).length;
+  }
+
+  countFor(filter: OrderFilter): number {
+    return this.orders.filter(order => this.matchesFilter(order, filter)).length;
+  }
+
+  stepIndex(order: CustomerOrder): number {
+    const step = STATUS_STEP[this.normalizeStatus(order.orderStatus)];
+    return step ?? 0;
+  }
+
+  orderDate(order: CustomerOrder): string {
+    const raw = order.orderDate || order.dateCreated;
+    // Date-only strings parse as UTC and would show the previous day locally
+    const date = raw ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00` : raw) : null;
+    return date && !isNaN(date.getTime()) ? this.dateFormat.format(date) : 'Fecha por confirmar';
   }
 
   loadOrders(): void {
@@ -122,6 +180,15 @@ export class OrderComponent implements OnInit {
 
   trackByOrder(_: number, order: CustomerOrder): number {
     return order.id;
+  }
+
+  private matchesFilter(order: CustomerOrder, filter: OrderFilter): boolean {
+    if (filter === 'all') {
+      return true;
+    }
+    const step = this.stepIndex(order);
+    const finished = step < 0 || step === this.steps.length - 1;
+    return filter === 'done' ? finished : !finished;
   }
 
   private normalizeStatus(status: string | null): string {

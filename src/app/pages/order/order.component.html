@@ -1,117 +1,194 @@
 <section class="orders-page">
-  <div class="orders-shell">
-    <nav class="breadcrumbs" aria-label="Ruta de navegación">
-      <a routerLink="/">Inicio</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">Mi perfil</span>
-    </nav>
+  <div class="container">
 
-    <header class="profile-banner">
-      <div class="profile-copy">
-        <p class="eyebrow">TU ESPACIO GILÚ</p>
-        <h1>Un poquito de ti,<br><span>y tus pedidos.</span></h1>
-        <p class="banner-note">Todo lo que esperas, en un solo lugar.</p>
+    <!-- ── Hero: blush panel, same language as the login brand panel ── -->
+    <header class="orders-hero">
+      <span class="orders-hero__orb" aria-hidden="true">
+        <span class="orders-hero__ring"></span>
+      </span>
+
+      <div class="orders-hero__copy">
+        <nav class="breadcrumbs reveal" style="--d: 0ms" aria-label="Ruta de navegación">
+          <a routerLink="/">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Mi perfil</span>
+        </nav>
+        <span class="orders-eyebrow reveal" style="--d: 40ms">Tu espacio Gilú</span>
+        <h1 class="orders-title">
+          <span class="line"><span style="--d: 90ms">Un poquito de ti,</span></span>
+          <span class="line"><em style="--d: 150ms">y tus pedidos</em></span>
+        </h1>
+        <p class="orders-subtitle reveal" style="--d: 210ms">Todo lo que esperas, en un solo lugar.</p>
       </div>
-      <div class="profile-card" *ngIf="authService.isLoggedIn(); else guestAvatar">
-        <div class="avatar">{{ initials }}</div>
-        <div class="profile-details">
-          <span class="profile-label">MI CUENTA</span>
-          <strong>{{ displayName }}</strong>
+
+      <div class="orders-hero__side reveal" style="--d: 260ms">
+        <div class="profile-chip">
+          <span class="profile-chip__avatar" aria-hidden="true">{{ authService.isLoggedIn() ? initials : 'G' }}</span>
+          <span class="profile-chip__text">
+            <small>{{ authService.isLoggedIn() ? 'Mi cuenta' : 'Bienvenida' }}</small>
+            <strong>{{ authService.isLoggedIn() ? displayName : 'Tu cuenta Gilú' }}</strong>
+          </span>
         </div>
-      </div>
-      <ng-template #guestAvatar>
-        <div class="profile-card">
-          <div class="avatar">G</div>
-          <div class="profile-details">
-            <span class="profile-label">BIENVENIDA</span>
-            <strong>Tu cuenta Gilú</strong>
+
+        <dl class="hero-stats" *ngIf="authService.isLoggedIn() && !isLoading && !errorMessage && orders.length > 0">
+          <div class="hero-stat">
+            <dt>Pedidos</dt>
+            <dd>{{ orders.length }}</dd>
           </div>
-          <span class="banner-flower flower-one" aria-hidden="true">✿</span>
-        </div>
-      </ng-template>
-      <span class="banner-flower flower-one" aria-hidden="true">✿</span>
-      <span class="banner-flower flower-two" aria-hidden="true">✿</span>
+          <div class="hero-stat">
+            <dt>En curso</dt>
+            <dd>{{ activeCount }}</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Entregados</dt>
+            <dd>{{ deliveredCount }}</dd>
+          </div>
+        </dl>
+      </div>
     </header>
 
+    <!-- ── Orders ── -->
     <section class="orders-section" aria-labelledby="orders-title">
-      <div class="section-heading">
+      <div class="section-head">
         <div>
-          <p class="eyebrow">CON CARIÑO, PARA TI</p>
-          <h2 id="orders-title">Mis pedidos</h2>
+          <span class="orders-eyebrow">Con cariño, para ti</span>
+          <h2 id="orders-title" class="section-title">Mis <em>pedidos</em></h2>
         </div>
-        <span class="order-count" *ngIf="authService.isLoggedIn() && !isLoading">
-          {{ orders.length }} {{ orders.length === 1 ? 'pedido' : 'pedidos' }}
+
+        <!-- Filter chips: same segmented pill language as the register form -->
+        <div class="segmented" role="tablist" aria-label="Filtrar pedidos"
+          *ngIf="authService.isLoggedIn() && !isLoading && !errorMessage && orders.length > 0">
+          <button type="button" role="tab" class="segmented__option" *ngFor="let f of filters"
+            [class.is-active]="filter === f.value" [attr.aria-selected]="filter === f.value"
+            (click)="filter = f.value">
+            {{ f.label }}
+            <span class="segmented__count">{{ countFor(f.value) }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading: skeleton cards keep the layout from jumping -->
+      <div class="order-list" *ngIf="isLoading" role="status" aria-live="polite">
+        <span class="sr-only">Estamos preparando tu historial…</span>
+        <div class="order-card order-card--skeleton" *ngFor="let s of [0, 1, 2]" aria-hidden="true">
+          <span class="sk sk--sm"></span>
+          <span class="sk sk--lg"></span>
+          <span class="sk sk--bar"></span>
+        </div>
+      </div>
+
+      <!-- Guest -->
+      <div class="state-card reveal" *ngIf="!isLoading && !authService.isLoggedIn()">
+        <span class="state-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
         </span>
-      </div>
-
-      <div class="state-card loading-card" *ngIf="isLoading" role="status" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Estamos preparando tu historial...</p>
-      </div>
-
-      <div class="state-card login-card" *ngIf="!isLoading && !authService.isLoggedIn()">
-        <div class="state-icon" aria-hidden="true">♡</div>
         <h3>Tu próxima compra empieza aquí</h3>
         <p>Inicia sesión para ver el estado y los detalles de tus pedidos.</p>
-        <button type="button" class="primary-button" (click)="openLogin()">Iniciar sesión</button>
+        <button type="button" class="pill-cta" (click)="openLogin()">
+          Iniciar sesión
+          <span class="pill-cta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </button>
       </div>
 
-      <div class="state-card error-card" *ngIf="!isLoading && authService.isLoggedIn() && errorMessage" role="alert">
-        <div class="state-icon" aria-hidden="true">♡</div>
+      <!-- Error -->
+      <div class="state-card state-card--error reveal" *ngIf="!isLoading && authService.isLoggedIn() && errorMessage" role="alert">
+        <span class="state-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v4.5M12 16h.01" /></svg>
+        </span>
         <h3>No pudimos mostrar tus pedidos</h3>
         <p>{{ errorMessage }}</p>
-        <div class="state-actions">
-          <button type="button" class="primary-button" (click)="needsLogin ? openLogin() : loadOrders()">
+        <div class="state-card__actions">
+          <button type="button" class="pill-cta" (click)="needsLogin ? openLogin() : loadOrders()">
             {{ needsLogin ? 'Iniciar sesión' : 'Intentar de nuevo' }}
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg *ngIf="needsLogin" viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+              <svg *ngIf="!needsLogin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>
+            </span>
           </button>
-          <button *ngIf="!needsLogin" type="button" class="text-button" (click)="openLogin()">Cambiar de cuenta</button>
+          <button *ngIf="!needsLogin" type="button" class="text-link" (click)="openLogin()">Cambiar de cuenta</button>
         </div>
       </div>
 
-      <div class="state-card empty-card" *ngIf="!isLoading && authService.isLoggedIn() && !errorMessage && orders.length === 0">
-        <div class="state-icon" aria-hidden="true">✿</div>
+      <!-- Empty -->
+      <div class="state-card reveal" *ngIf="!isLoading && authService.isLoggedIn() && !errorMessage && orders.length === 0">
+        <span class="state-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8L12 3z" /></svg>
+        </span>
         <h3>Aún no hay pedidos por aquí</h3>
         <p>Cuando hagas tu primera compra, podrás seguirla desde este espacio.</p>
-        <a routerLink="/shop" class="primary-button">Descubrir la tienda</a>
+        <a routerLink="/shop" class="pill-cta">
+          Descubrir la tienda
+          <span class="pill-cta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </a>
       </div>
 
-      <div class="orders-card" *ngIf="!isLoading && authService.isLoggedIn() && !errorMessage && orders.length > 0">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Pedido</th>
-                <th scope="col">Fecha</th>
-                <th scope="col">Detalle</th>
-                <th scope="col">Total</th>
-                <th scope="col">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let order of orders; trackBy: trackByOrder">
-                <td data-label="Pedido">
-                  <span class="order-id">{{ orderNumber(order) }}</span>
-                </td>
-                <td data-label="Fecha">
-                  {{ (order.orderDate || order.dateCreated) ? ((order.orderDate || order.dateCreated) | date:'dd/MM/yyyy') : '—' }}
-                </td>
-                <td data-label="Detalle" class="detail-cell">{{ orderDescription(order) }}</td>
-                <td data-label="Total" class="total-cell">{{ order.orderTotal ?? 0 | currency:'USD':'symbol':'1.2-2' }}</td>
-                <td data-label="Estado">
-                  <span class="status-badge" [ngClass]="statusClass(order.orderStatus)">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    {{ statusLabel(order.orderStatus) }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="orders-footer">
-          <span>¿Buscas algo nuevo para tu rutina?</span>
-          <a routerLink="/shop">Visitar la tienda <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
+      <!-- Orders list -->
+      <ng-container *ngIf="!isLoading && authService.isLoggedIn() && !errorMessage && orders.length > 0">
+        <ol class="order-list">
+          <li class="order-card" *ngFor="let order of filteredOrders; let i = index; trackBy: trackByOrder"
+            [class.is-cancelled]="stepIndex(order) < 0" [style.--d.ms]="i < 8 ? i * 50 : 400">
+
+            <div class="order-card__top">
+              <div class="order-card__id">
+                <span class="order-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+                </span>
+                <span>
+                  <strong>{{ orderNumber(order) }}</strong>
+                  <small>{{ orderDate(order) }}</small>
+                </span>
+              </div>
+
+              <span class="status-badge" [ngClass]="statusClass(order.orderStatus)">
+                <span class="status-badge__dot" aria-hidden="true"></span>
+                {{ statusLabel(order.orderStatus) }}
+              </span>
+            </div>
+
+            <div class="order-card__body">
+              <p class="order-card__detail">{{ orderDescription(order) }}</p>
+              <p class="order-card__total">
+                <small>Total</small>
+                {{ order.orderTotal ?? 0 | currency:'USD':'symbol':'1.2-2' }}
+              </p>
+            </div>
+
+            <!-- Progress tracker: fill grows to the current step -->
+            <div class="tracker" *ngIf="stepIndex(order) >= 0"
+              [style.--progress]="stepIndex(order) / (steps.length - 1)"
+              role="img" [attr.aria-label]="'Progreso: ' + statusLabel(order.orderStatus)">
+              <span class="tracker__rail" aria-hidden="true"><span class="tracker__fill"></span></span>
+              <ol class="tracker__steps" aria-hidden="true">
+                <li *ngFor="let step of steps; let s = index"
+                  [class.is-done]="s <= stepIndex(order)" [class.is-current]="s === stepIndex(order)">
+                  <span class="tracker__dot"></span>
+                  <span class="tracker__label">{{ step }}</span>
+                </li>
+              </ol>
+            </div>
+            <p class="order-card__cancelled" *ngIf="stepIndex(order) < 0">Este pedido fue cancelado.</p>
+          </li>
+        </ol>
+
+        <p class="filter-empty" *ngIf="filteredOrders.length === 0">No tienes pedidos en esta categoría.</p>
+
+        <aside class="orders-cta">
+          <div>
+            <span class="orders-eyebrow">Para tu rutina</span>
+            <p>¿Buscas algo nuevo? Descubre lo último que llegó a Gilú.</p>
+          </div>
+          <a routerLink="/shop" class="pill-cta">
+            Visitar la tienda
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </a>
+        </aside>
+      </ng-container>
     </section>
   </div>
 </section>
