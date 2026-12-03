@@ -2,7 +2,43 @@
   <div class="spinner"></div>
   <span>Cargando...</span>
 </div>
-<div class="container products-section">
+<section class="box-hero">
+  <div class="container">
+    <header class="box-hero__intro" appScrollAnimation [animateOnce]="true">
+      <span class="box-hero__eyebrow reveal" style="--d: 0ms">Cajitas emprendedoras</span>
+      <h1 class="box-hero__title">
+        <span class="line"><span style="--d: 60ms">Tu cajita para</span></span>
+        <span class="line"><em style="--d: 130ms">emprender</em></span>
+      </h1>
+      <p class="box-hero__lead reveal" style="--d: 200ms">
+        Una selección de maquillaje original de las mejores marcas, lista para que empieces tu propio negocio.
+      </p>
+    </header>
+
+    <ul class="box-perks" appScrollAnimation [animateOnce]="true" [threshold]="0.3" aria-label="Por qué elegir Box Gilú">
+      <li class="box-perk" style="--d: 0ms">
+        <span class="box-perk__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+        </span>
+        <span><strong>Pensada para emprender</strong> Productos que se venden solos</span>
+      </li>
+      <li class="box-perk" style="--d: 70ms">
+        <span class="box-perk__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 9.5 4-1.1 7-5.1 7-9.5V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+        </span>
+        <span><strong>100% originales</strong> Maybelline, e.l.f, NYX y más</span>
+      </li>
+      <li class="box-perk" style="--d: 130ms">
+        <span class="box-perk__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
+        </span>
+        <span><strong>Envíos a todo Ecuador</strong> A agencia o a domicilio</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="container">
   <div class="products-section" id="products-section">
     <!-- Loading state - always show when loading -->
     <div class="loading-overlay" *ngIf="isLoading">
@@ -24,71 +60,56 @@
     </div>
 
     <div class="product-grid" *ngIf="products && products.length > 0">
-      <div class="product-card" *ngFor="let product of products; let i = index; trackBy: trackByProduct"
-        appScrollAnimation [style.animationDelay]="getAnimationDelay(i)" itemscope
-        itemtype="https://schema.org/Product">
+      <article class="product-card" *ngFor="let product of products; let i = index; trackBy: trackByProduct"
+        appScrollAnimation [animateOnce]="true" [style.--col]="i % 4"
+        [class.is-out]="!product.inStock"
+        itemscope itemtype="https://schema.org/Product">
 
-        <!-- <a itemprop="url" [routerLink]="['/product', product.id]"> -->
-
-        <a>
+        <div class="card-media">
           <meta itemprop="image" [attr.content]="product.image || 'https://gilu-shop.com/assets/image/gilu-update.png'">
 
           <div class="card-image"
-            [style.background-image]="product.image ? 'url(' + getImageUrl(product.image) + ')' : null"
-            [attr.aria-label]="product.name">
-            <span class="brand-badge" itemprop="brand">
-              {{ product.brand }}
-            </span>
-
-            <span *ngIf="!product.inStock" class="out-badge">
-              Agotado
-            </span>
-
-            <span *ngIf="product.newProduct" class="new-badge" title="Nuevo">
-              <img src="assets/image/badge-new.png" alt="Nuevo" width="48" height="48">
-            </span>
+            role="img"
+            [attr.aria-label]="product.name"
+            [style.background-image]="product.image ? 'url(' + getImageUrl(product.image) + ')' : null">
           </div>
 
-        </a>
+          <span class="brand-badge" itemprop="brand">{{ product.brand }}</span>
+
+          <span *ngIf="!product.inStock" class="out-badge">Agotado</span>
+
+          <span *ngIf="product.newProduct" class="new-badge" title="Nuevo">
+            <img src="assets/image/badge-new.png" alt="Nuevo" width="48" height="48">
+          </span>
+        </div>
 
         <div class="card-body">
+          <p class="card-category">{{ product.category }}</p>
 
-          <p class="card-category">
-            {{ product.category }}
-          </p>
+          <h3 class="card-name" itemprop="name">{{ product.name }}</h3>
 
-          <h3 class="card-name" itemprop="name">
-            {{ product.name }}
-          </h3>
-
-          <p class="card-desc" itemprop="description">
-            {{ product.description }}
-          </p>
-
-          <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-
-            <meta itemprop="priceCurrency" content="USD">
-            <meta itemprop="price" [attr.content]="product.price">
-
-            <span class="card-price">
-              ${{ product.price.toFixed(2) }}
-            </span>
-
-            <meta itemprop="availability" [attr.content]="product.inStock
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock'">
-
-          </div>
+          <p class="card-desc" itemprop="description">{{ product.description }}</p>
 
           <div class="card-footer">
-            <button class="btn-cart" (click)="addToCart(product)" [disabled]="!product.inStock"
-              [attr.aria-label]="'Agregar ' + product.name">
-              Agregar
+            <div class="card-offer" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+              <meta itemprop="priceCurrency" content="USD">
+              <meta itemprop="price" [attr.content]="product.price">
+              <span class="card-price">${{ product.price.toFixed(2) }}</span>
+              <meta itemprop="availability" [attr.content]="product.inStock
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock'">
+            </div>
+
+            <button class="btn-cart" type="button" (click)="addToCart(product)" [disabled]="!product.inStock"
+              [attr.aria-label]="'Agregar ' + product.name + ' al carrito'">
+              <span class="btn-cart__label">{{ product.inStock ? 'Agregar' : 'Agotado' }}</span>
+              <span class="btn-cart__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+              </span>
             </button>
           </div>
-
         </div>
-      </div>
+      </article>
     </div>
 
     <!-- Pagination -->

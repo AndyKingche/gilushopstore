@@ -1,0 +1,601 @@
+// Shared product grid: cards, loading, empty state and pagination.
+// Used by the shop (/shop) and Box Gilú (/box-gilu) so both stay identical.
+@import 'variables';
+@import 'mixins';
+
+.products-section {
+  position: relative;
+  margin: 0 0 $section-space;
+}
+
+// ── Loading / empty ────────────────────────────────────────────────
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  min-height: 400px;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  background: rgba($white, 0.86);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: fade-in 200ms ease both;
+
+  .loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  // Thin and fast: a quick spinner makes the wait feel shorter
+  .spinner-large {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba($pink-primary, 0.15);
+    border-top-color: $pink-primary;
+    border-radius: 50%;
+    animation: spin 600ms linear infinite;
+  }
+
+  span {
+    color: $text-muted;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 20px;
+  border-radius: $radius-xl;
+  background: linear-gradient(150deg, #fff7f8 0%, $gray-100 100%);
+  text-align: center;
+
+  svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 20px;
+    background: $white;
+    color: $pink-primary;
+    box-shadow: 0 10px 24px -14px rgba($pink-primary, 0.6);
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: $dark;
+    font-family: $font-display;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 15px;
+  }
+}
+
+// ── Grid ───────────────────────────────────────────────────────────
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+
+  @include desktop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 359px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.product-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid rgba($dark, 0.06);
+  border-radius: $radius-lg;
+  background: $white;
+  box-shadow: 0 1px 2px rgba($dark, 0.04);
+
+  // Entrance: cards in a row cascade left → right, once
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms $ease-out calc(var(--col, 0) * 60ms),
+    transform 700ms $ease-out calc(var(--col, 0) * 60ms),
+    border-color 200ms ease,
+    box-shadow 300ms ease;
+
+  &.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &.visible:hover {
+      border-color: rgba($pink-primary, 0.3);
+      box-shadow: 0 24px 48px -24px rgba($pink-primary, 0.35);
+      transform: translateY(-4px);
+      // Hover responds immediately, without the entrance delay
+      transition:
+        opacity 700ms $ease-out,
+        transform 300ms $ease-out,
+        border-color 200ms ease,
+        box-shadow 300ms ease;
+
+      .card-image {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+// Soft blush panel; product shots blend into it (white backgrounds disappear)
+.card-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fff7f8 0%, $gray-100 100%);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 3px;
+  }
+}
+
+.card-image {
+  height: clamp(170px, 18vw, 220px);
+  margin: 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  mix-blend-mode: multiply;
+  transition: transform 500ms $ease-out;
+
+  .is-out & {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+  }
+}
+
+.brand-badge,
+.out-badge {
+  position: absolute;
+  top: 10px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  padding: 5px 10px;
+  border-radius: $radius-pill;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand-badge {
+  left: 10px;
+  background: rgba($white, 0.9);
+  color: $dark;
+  box-shadow: 0 4px 12px -6px rgba($dark, 0.25);
+}
+
+.out-badge {
+  right: 10px;
+  background: $dark;
+  color: $white;
+}
+
+.new-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 8px 6px;
+}
+
+.card-category {
+  display: -webkit-box;
+  min-height: 1.4em;
+  margin: 0 0 6px;
+  overflow: hidden;
+  color: $pink-primary;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.card-name {
+  display: -webkit-box;
+  min-height: 2.7em;
+  margin: 0 0 6px;
+  overflow: hidden;
+  color: $dark;
+  font-family: $font-display;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid $pink-primary;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+}
+
+.card-desc {
+  display: -webkit-box;
+  min-height: calc(2 * 1.5em);
+  margin: 0;
+  overflow: hidden;
+  color: $text-muted;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.card-price {
+  color: $dark;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+// Compact version of the pill CTA used across the site
+.btn-cart {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 5px 0 16px;
+  border: 0;
+  border-radius: $radius-pill;
+  background: $pink-primary;
+  color: $white;
+  font-family: $font-primary;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 160ms $ease-out;
+
+  &__icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: $white;
+    color: $pink-primary;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 2.4;
+      transition: transform 200ms $ease-out;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: $dark;
+
+      .btn-cart__icon svg {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    background: $gray-300;
+    color: lighten($dark, 45%);
+    cursor: not-allowed;
+
+    .btn-cart__icon {
+      display: none;
+    }
+  }
+
+  &:disabled {
+    padding-right: 16px;
+  }
+}
+
+@include tablet {
+  .product-card {
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .card-media {
+    border-radius: 15px;
+  }
+
+  .card-image {
+    height: clamp(120px, 34vw, 180px);
+    margin: 10px;
+  }
+
+  .card-body {
+    padding: 12px 6px 4px;
+  }
+
+  .card-category {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .card-name {
+    font-size: 14px;
+  }
+
+  .card-desc {
+    font-size: 12px;
+  }
+
+  // Narrow cards: price on top, full-width button below
+  .card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .card-price {
+    font-size: 18px;
+  }
+
+  .btn-cart {
+    justify-content: space-between;
+  }
+}
+
+// ── Infinite scroll / pagination ───────────────────────────────────
+
+.scroll-sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  color: $text-muted;
+  font-size: 14px;
+  font-weight: 700;
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba($pink-primary, 0.15);
+    border-top-color: $pink-primary;
+    border-radius: 50%;
+    animation: spin 600ms linear infinite;
+  }
+}
+
+.end-of-list {
+  margin-top: 16px;
+  padding: 24px;
+  border-top: 1px solid rgba($dark, 0.08);
+  color: $text-muted;
+  font-size: 13px;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 48px;
+
+  .page-btn {
+    display: flex;
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border: 1px solid rgba($dark, 0.1);
+    border-radius: $radius-pill;
+    background: $white;
+    color: $dark;
+    font-family: $font-primary;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms $ease-out;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled):not(.active) {
+        border-color: $pink-primary;
+        color: $pink-primary;
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $pink-primary;
+      outline-offset: 3px;
+    }
+
+    &.active {
+      border-color: $pink-primary;
+      background: $pink-primary;
+      color: $white;
+      box-shadow: 0 10px 22px -10px rgba($pink-primary, 0.7);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .nav-btn {
+    gap: 6px;
+    padding: 0 18px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 200ms $ease-out;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:first-child:hover:not(:disabled) svg {
+        transform: translateX(-3px);
+      }
+
+      &:last-child:hover:not(:disabled) svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  .ellipsis {
+    display: flex;
+    min-width: 28px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    color: $gray-400;
+    font-weight: 700;
+  }
+
+  @include mobile {
+    .nav-btn span {
+      display: none;
+    }
+
+    .nav-btn {
+      padding: 0;
+      width: 44px;
+    }
+  }
+}
+
+.page-info {
+  margin-top: 16px;
+  color: $text-muted;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card.visible:hover {
+    transform: none !important;
+    transition: opacity 300ms ease !important;
+  }
+
+  .product-card .card-image {
+    transition: none;
+    transform: none !important;
+  }
+}
