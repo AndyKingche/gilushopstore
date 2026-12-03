@@ -2,21 +2,22 @@
   <section class="home-hero">
     <div class="container home-hero__inner">
       <div class="home-hero__copy">
-        
         <h1>
-          Tu tienda de Maquillaje favorita
-          <span class="home-hero__title-accent">Gilú</span>
+          <span class="line"><span style="--d: 80ms">Tu tienda de</span></span>
+          <span class="line"><span style="--d: 150ms">maquillaje favorita</span></span>
+          <span class="line"><em class="home-hero__title-accent" style="--d: 220ms">Gilú</em></span>
         </h1>
-        <!-- <p class="home-hero__eyebrow">productos 100% originales</p> -->
         <p class="home-hero__lead">
           Descubre maquillaje, skincare y tus marcas favoritas en un solo lugar. Encuentra Maybelline, e.l.f., Rare Beauty y mucho más.
         </p>
         <div class="home-hero__actions">
           <a class="btn-primary home-hero__button" routerLink="/shop">
             Comprar maquillaje
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" />
-            </svg>
+            <span class="home-hero__button-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" />
+              </svg>
+            </span>
           </a>
           <a class="home-hero__secondary" href="#brands">Ver marcas</a>
         </div>
@@ -24,10 +25,18 @@
 
       <div
         class="home-hero__art"
+        (mouseenter)="holdCarousel(true)"
+        (mouseleave)="holdCarousel(false)"
+        (focusin)="holdCarousel(true)"
+        (focusout)="holdCarousel(false)"
         role="region"
         aria-roledescription="carrusel"
         aria-label="Productos destacados"
         [@.disabled]="prefersReducedMotion">
+        <div class="home-hero__orb" aria-hidden="true">
+          <span class="home-hero__ring"></span>
+        </div>
+
         <div
           class="home-hero__carousel-stage"
           (pointerdown)="onCarouselPointerDown($event)"
@@ -46,11 +55,9 @@
         </div>
 
         <div class="home-hero__carousel-controls">
-          <span class="home-hero__carousel-count" aria-hidden="true">
-            <strong>{{ currentSlideNumber }}</strong>
-            <span>/</span>
-            {{ totalSlideNumber }}
-          </span>
+          <div class="home-hero__carousel-meta">
+            
+          </div>
 
           <div class="home-hero__carousel-buttons" role="group" aria-label="Controles del carrusel">
             <button
@@ -60,20 +67,6 @@
               (click)="showPreviousProduct()">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                 <path d="M15 5 8 12l7 7" />
-              </svg>
-            </button>
-            <button
-              *ngIf="!prefersReducedMotion"
-              class="home-hero__carousel-control"
-              type="button"
-              [attr.aria-label]="isCarouselPaused ? 'Reanudar carrusel automático' : 'Pausar carrusel automático'"
-              [attr.aria-pressed]="isCarouselPaused"
-              (click)="toggleCarouselAutoplay()">
-              <svg *ngIf="isCarouselPaused" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                <path d="M8 5v14l11-7z" fill="currentColor" />
-              </svg>
-              <svg *ngIf="!isCarouselPaused" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                <path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="currentColor" />
               </svg>
             </button>
             <button
@@ -90,7 +83,7 @@
 
         <span
           class="home-hero__visually-hidden"
-          [attr.aria-live]="isCarouselPaused || prefersReducedMotion ? 'polite' : 'off'"
+          [attr.aria-live]="isCarouselHeld || prefersReducedMotion ? 'polite' : 'off'"
           aria-atomic="true">
           {{ activeCarouselProduct.alt }}, imagen {{ carouselIndex + 1 }} de {{ carouselProducts.length }}
         </span>
@@ -98,15 +91,59 @@
     </div>
   </section>
 
+  <section class="perks-section">
+    <div class="container">
+      <ul class="perks" appScrollAnimation [animateOnce]="true" [threshold]="0.3" aria-label="Por qué comprar en Gilú">
+        <li class="perk" style="--d: 0ms">
+          <span class="perk__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="perk__text">
+            <strong>100% originales</strong>
+            Marcas reconocidas internacionalmente
+          </span>
+        </li>
+        <li class="perk" style="--d: 70ms">
+          <span class="perk__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M16 3H1v13h15V3zM16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </span>
+          <span class="perk__text">
+            <strong>Envíos a todo Ecuador</strong>
+            A agencia o a domicilio
+          </span>
+        </li>
+        <li class="perk" style="--d: 130ms">
+          <span class="perk__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </span>
+          <span class="perk__text">
+            <strong>Paga como prefieras</strong>
+            Tarjeta, efectivo o transferencia
+          </span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <section class="brands-section" id="brands">
     <div class="container">
-      <div class="brands-section__heading">
+      <div class="section-heading" appScrollAnimation [animateOnce]="true">
         <div>
-          <h2>Tus marcas favoritas</h2>
+          
+          <h2>
+            <span class="line"><span style="--d: 60ms">Tus marcas</span></span>
+            <span class="line"><em style="--d: 130ms">favoritas</em></span>
+          </h2>
         </div>
-        <p>Elige una marca para ver sus productos en Gilú Shop.</p>
+        <div class="section-heading__side reveal" style="--d: 200ms">
+          <p>Elige una marca para ver sus productos en Gilú Shop.</p>
+          <a class="text-link" routerLink="/shop">
+            Ver toda la tienda
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </a>
+        </div>
       </div>
-      <app-brand-showcase></app-brand-showcase>
+      <app-brand-showcase appScrollAnimation [animateOnce]="true" [threshold]="0.15"></app-brand-showcase>
     </div>
   </section>
 

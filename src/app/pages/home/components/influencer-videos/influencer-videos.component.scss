@@ -1,64 +1,195 @@
 @import 'variables';
 @import 'mixins';
 
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+// Dark editorial band to give the page rhythm (palette: $dark + pinks)
 .influencer-section {
-  background: #fbf6f7;
-  padding: clamp(72px, 8vw, 112px) 0;
+  position: relative;
+  padding: clamp(80px, 9vw, 128px) 0;
+  background: $dark;
+  color: $white;
+  overflow: hidden;
+  // clip (not hidden) so focus/scrollIntoView can't scroll the section itself
+  overflow: clip;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    top: -360px;
+    right: -200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($pink-primary, 0.35) 0%, rgba($pink-primary, 0) 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
+// ── Heading ────────────────────────────────────────────────────────
+
 .influencer-heading {
-  max-width: 620px;
-  margin-bottom: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 44px;
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: $pink-light;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.6;
+    }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+    transition:
+      opacity 800ms $ease-out,
+      transform 800ms $ease-out,
+      filter 800ms $ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+
+  .line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.08em 0.08em 0;
+    margin-bottom: -0.08em;
+
+    > * {
+      display: inline-block;
+      transform: translateY(105%);
+      transition: transform 900ms $ease-out;
+      transition-delay: var(--d, 0ms);
+    }
+  }
+
+  &.visible {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .line > * {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
 }
 
 .influencer-heading__title {
-  margin: 0 0 10px;
-  color: $dark;
+  margin: 0;
+  color: $white;
   font-family: $font-display;
-  font-size: clamp(30px, 3.8vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+
+  em {
+    font-style: italic;
+    font-weight: 700;
+    color: $pink-light;
+  }
 }
 
 .influencer-heading__lead {
+  max-width: 340px;
   margin: 0;
-  color: lighten($dark, 35%);
+  color: rgba($white, 0.6);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
+
+// ── Grid & cards ───────────────────────────────────────────────────
 
 .videos-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  
+  gap: 20px;
+
   @include desktop {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   @include mobile {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
   }
 }
 
 .video-card {
-  min-width: 0;
-  background: $white;
-  border: 1px solid rgba($dark, 0.08);
-  border-radius: 18px;
-  overflow: hidden;
   position: relative;
-  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 180ms ease;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 28px;
+  background: rgba($white, 0.05);
+  border: 1px solid rgba($white, 0.08);
+
+  // Entrance cascade (alternating heights for a little rhythm)
+  --t: calc(var(--i, 0) * 80ms - var(--i, 0) * var(--i, 0) * 6ms);
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 800ms $ease-out var(--t),
+    transform 800ms $ease-out var(--t),
+    border-color 200ms ease,
+    background-color 200ms ease;
+
+  .videos-grid.visible & {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (min-width: 1025px) {
+    &:nth-child(even) {
+      margin-top: 32px;
+    }
+  }
+
+  @include mobile {
+    padding: 6px;
+    border-radius: 20px;
+  }
 }
 
 .video-wrapper {
   position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #f4e9eb;
+  border-radius: 22px;
+  background: lighten($dark, 8%);
+
+  @include mobile {
+    border-radius: 16px;
+  }
 
   .video-thumbnail {
     position: absolute;
@@ -68,6 +199,7 @@
     height: 100%;
     place-items: center;
     padding: 0;
+    border: 0;
     overflow: hidden;
     background: transparent;
     cursor: pointer;
@@ -78,29 +210,72 @@
     }
 
     img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+      transition: transform 600ms $ease-out;
     }
   }
 
-  .play-button {
+  .video-thumbnail__shade {
     position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba($dark, 0) 55%, rgba($dark, 0.45) 100%);
+    pointer-events: none;
+  }
+
+  // Glass play button with a soft halo
+  .play-button {
+    position: relative;
     display: grid;
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     place-items: center;
-    border: 1px solid rgba($dark, 0.12);
     border-radius: 50%;
-    background: $white;
+    background: rgba($white, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: $pink-primary;
+    box-shadow: 0 12px 30px -8px rgba($dark, 0.5);
+    transition:
+      transform 250ms $ease-out,
+      background-color 200ms ease,
+      color 200ms ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba($white, 0.6);
+      opacity: 0;
+      transform: scale(0.9);
+      transition:
+        opacity 250ms ease,
+        transform 400ms $ease-out;
+    }
 
     svg {
       width: 24px;
       height: 24px;
       margin-left: 3px;
     }
+
+    @include mobile {
+      width: 48px;
+      height: 48px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+
+  .video-thumbnail:active .play-button {
+    transform: scale(0.92);
   }
 
   iframe {
@@ -109,6 +284,7 @@
     width: 100%;
     height: 100%;
     border: 0;
+    animation: video-in 300ms $ease-out both;
   }
 
   .close-video {
@@ -121,11 +297,19 @@
     height: 40px;
     place-items: center;
     border-radius: 50%;
-    background: $white;
+    background: rgba($white, 0.9);
     border: none;
     cursor: pointer;
     color: $dark;
-    transition: background-color 160ms ease, transform 160ms ease;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms $ease-out;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
 
     &:focus-visible {
       outline: 3px solid $pink-primary;
@@ -133,94 +317,127 @@
     }
 
     &:active {
-      transform: scale(0.97);
-    }
-
-    &:hover {
-      background: $pink-primary;
-      color: $white;
+      transform: scale(0.94);
     }
   }
 }
 
 .video-info {
-  min-height: 112px;
-  padding: 16px;
-  display: flex;
-  align-items: center;
+  padding: 16px 10px 10px;
 
   .info-text {
     min-width: 0;
 
-    h4 {
-      font-family: $font-display;
-      font-size: 17px;
+    .product-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba($pink-primary, 0.18);
+      color: $pink-light;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.3;
-      color: $dark;
-      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    h4 {
+      margin: 0 0 10px;
+      color: $white;
+      font-family: $font-display;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
     }
 
     .influencer-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: rgba($white, 0.6);
       font-size: 13px;
-      color: lighten($dark, 35%);
-      margin-bottom: 10px;
+      font-weight: 600;
     }
 
-    .product-tag {
-      display: inline-block;
-      padding: 5px 10px;
-      background: #fbf0f2;
-      color: darken($pink-primary, 18%);
-      border-radius: 999px;
+    .avatar {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(140deg, $pink-primary, $pink-medium);
+      color: $white;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
+    }
+  }
+
+  @include mobile {
+    padding: 12px 6px 6px;
+
+    .info-text {
+      h4 {
+        font-size: 14px;
+      }
+
+      .influencer-name {
+        font-size: 12px;
+      }
+
+      .product-tag {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
     }
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .video-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba($pink-primary, 0.45);
+    border-color: rgba($pink-primary, 0.4);
+    background: rgba($white, 0.07);
+
+    .video-thumbnail img {
+      transform: scale(1.05);
+    }
+
+    .play-button {
+      transform: scale(1.06);
+      background: $pink-primary;
+      color: $white;
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
   }
 
-  .video-card:hover .video-thumbnail img {
-    transform: scale(1.03);
+  .close-video:hover {
+    background: $pink-primary;
+    color: $white;
   }
 }
 
-@media (max-width: 480px) {
-  .influencer-section {
-    padding: 64px 0;
-  }
-
-  .influencer-heading {
-    margin-bottom: 24px;
-  }
-
-  .video-info {
-    min-height: 110px;
-    padding: 12px;
-  }
-
-  .video-info .info-text h4 {
-    font-size: 14px;
-  }
-
-  .video-info .info-text .influencer-name {
-    font-size: 12px;
-  }
-
-  .video-info .info-text .product-tag {
-    padding: 4px 8px;
-    font-size: 10px;
+@keyframes video-in {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-card,
+  .influencer-heading .reveal,
+  .influencer-heading .line > *,
+  .video-card {
+    transform: none !important;
+    filter: none !important;
+  }
+
   .video-thumbnail img,
+  .play-button,
+  .play-button::before,
   .close-video {
     transition-duration: 0ms;
   }

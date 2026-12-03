@@ -1,12 +1,18 @@
 <section class="influencer-section">
   <div class="container">
-    <div class="influencer-heading">
-      <h2 class="influencer-heading__title">Videos de maquillaje</h2>
-      <p class="influencer-heading__lead">Recomendaciones de productos y marcas disponibles en Gilú Shop.</p>
+    <div class="influencer-heading" appScrollAnimation [animateOnce]="true">
+      <div>
+        
+        <h2 class="influencer-heading__title">
+          <span class="line"><span style="--d: 60ms">Videos de</span></span>
+          <span class="line"><em style="--d: 130ms">maquillaje</em></span>
+        </h2>
+      </div>
+      <p class="influencer-heading__lead reveal" style="--d: 200ms">Recomendaciones de productos y marcas disponibles en Gilú Shop.</p>
     </div>
 
-    <div class="videos-grid">
-      <article class="video-card" *ngFor="let video of videos; let i = index">
+    <div class="videos-grid" appScrollAnimation [animateOnce]="true" [threshold]="0.15">
+      <article class="video-card" *ngFor="let video of videos; let i = index" [style.--i]="i" [class.is-playing]="playingVideo === i">
         <div class="video-wrapper">
           <button
             class="video-thumbnail"
@@ -15,9 +21,10 @@
             (click)="playVideo(i)"
             [attr.aria-label]="'Reproducir video: ' + video.title">
             <img [src]="video.thumbnailUrl" alt="" loading="lazy">
+            <span class="video-thumbnail__shade" aria-hidden="true"></span>
             <span class="play-button" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/>
               </svg>
             </span>
           </button>
@@ -44,9 +51,12 @@
 
         <div class="video-info">
           <div class="info-text">
-            <h4>{{ video.title }}</h4>
-            <p class="influencer-name">{{ video.influencer }}</p>
             <span class="product-tag">{{ video.product }}</span>
+            <h4>{{ video.title }}</h4>
+            <p class="influencer-name">
+              <span class="avatar" aria-hidden="true">{{ video.influencer.charAt(0) }}</span>
+              {{ video.influencer }}
+            </p>
           </div>
         </div>
       </article>

@@ -28,6 +28,15 @@ interface CarouselProduct {
         )
       ])
     ]),
+    trigger('productLabel', [
+      transition('* => *', [
+        style({ opacity: 0, filter: 'blur(4px)', transform: 'translateY(4px)' }),
+        animate(
+          '320ms cubic-bezier(0.23, 1, 0.32, 1)',
+          style({ opacity: 1, filter: 'blur(0)', transform: 'translateY(0)' })
+        )
+      ])
+    ]),
     trigger('productShadow', [
       transition('* => *', [
         style({
@@ -214,7 +223,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   carouselIndex = 0;
   prefersReducedMotion = false;
-  isCarouselPaused = false;
+  /** Autoplay rests while the pointer or keyboard focus is on the carousel. */
+  isCarouselHeld = false;
 
   private routerSubscription?: Subscription;
   private reducedMotionQuery?: MediaQueryList;
@@ -232,6 +242,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.pickRandomStartProduct();
     this.setupMotionPreference();
     this.setupSeo();
     
@@ -271,14 +282,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get activeCarouselProduct(): CarouselProduct {
     return this.carouselProducts[this.carouselIndex];
-  }
-
-  get currentSlideNumber(): string {
-    return String(this.carouselIndex + 1).padStart(2, '0');
-  }
-
-  get totalSlideNumber(): string {
-    return String(this.carouselProducts.length).padStart(2, '0');
   }
 
   onCarouselPointerDown(event: PointerEvent): void {
@@ -388,9 +391,20 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.syncCarouselAutoplay();
   }
 
-  toggleCarouselAutoplay(): void {
-    this.isCarouselPaused = !this.isCarouselPaused;
+  holdCarousel(held: boolean): void {
+    if (this.isCarouselHeld === held) {
+      return;
+    }
+    this.isCarouselHeld = held;
     this.syncCarouselAutoplay();
+  }
+
+  /** Each visit opens on a random product; the carousel continues from there. */
+  private pickRandomStartProduct(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.carouselIndex = Math.floor(Math.random() * this.carouselProducts.length);
   }
 
   private setupMotionPreference(): void {
@@ -413,7 +427,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (
       !isPlatformBrowser(this.platformId) ||
       this.prefersReducedMotion ||
-      this.isCarouselPaused
+      this.isCarouselHeld
     ) {
       return;
     }
