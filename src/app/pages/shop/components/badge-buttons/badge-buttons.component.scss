@@ -2,145 +2,157 @@
 @import 'mixins';
 
 .badge-container {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  position: relative;
+  gap: 8px;
   width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .badge-scroll {
   display: flex;
-  gap: 6px;
+  flex: 1;
+  gap: 8px;
+  padding: 4px 2px;
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding: 2px 0;
-  flex: 1;
+  scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
   }
-
-  scrollbar-width: none;
 }
 
+// One pill per category; the selected one turns pink and grows a ✕
 .badge-wrapper {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 4px;
+  border: 1px solid rgba($dark, 0.1);
+  border-radius: $radius-pill;
+  background: $white;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &.active {
+    border-color: $pink-primary;
+    background: $pink-primary;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(.active):hover {
+      border-color: rgba($pink-primary, 0.5);
+    }
+  }
 }
 
 .badge-button {
-  padding: 4px 12px;
-  border-radius: 16px;
-  font-size: 12px;
-  font-weight: 600;
-  background: $dark;
-  color: $white;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: $radius-pill;
+  background: none;
+  color: $dark;
+  font-family: $font-primary;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: all $transition-fast;
-  flex-shrink: 0;
-  
-  &:hover {
-    background: $pink-medium;
-  }
-  
-  &.active {
-    background: $pink-primary;
+  transition:
+    color 160ms ease,
+    transform 160ms $ease-out;
+
+  .active & {
+    padding-right: 6px;
     color: $white;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 2px;
   }
 }
 
 .close-icon {
-  width: 20px;
-  height: 20px;
-  background: $pink-primary;
-  color: $white;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  margin-right: 5px;
+  place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
+  background: rgba($white, 0.22);
+  color: $white;
   cursor: pointer;
-  transition: all $transition-fast;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  flex-shrink: 0;
+  animation: chip-close-in 200ms $ease-out;
+  transition:
+    background-color 160ms ease,
+    transform 160ms $ease-out;
 
-  &:hover {
-    background: $pink-medium;
-    transform: scale(1.1);
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2.2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: rgba($white, 0.36);
+    }
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $white;
+    outline-offset: 1px;
   }
 }
 
 .nav-arrow {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: $white;
-  border: 1px solid $gray-300;
-  color: $dark;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: bold;
-  transition: all $transition-fast;
-  flex-shrink: 0;
-  
-  &:hover {
-    background: $dark;
-    color: $white;
-    border-color: $dark;
-  }
-  
-  &.left {
-    margin-right: 4px;
-  }
-  
-  &.right {
-    margin-left: 4px;
+  @include round-control(34px);
+
+  svg {
+    width: 15px;
+    height: 15px;
   }
 }
 
-// Mobile responsive styles
 @media (max-width: 768px) {
   .badge-container {
-    gap: 4px;
-    margin-bottom: 12px;
-  }
-
-  .badge-wrapper {
-    gap: 3px;
+    margin-bottom: 20px;
   }
 
   .badge-button {
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 10px;
-  }
-
-  .close-icon {
-    width: 16px;
-    height: 16px;
+    padding: 8px 14px;
     font-size: 12px;
   }
 
   .nav-arrow {
-    width: 20px;
-    height: 20px;
-    font-size: 14px;
+    display: none;
+  }
+}
 
-    &.left {
-      margin-right: 2px;
-    }
+@keyframes chip-close-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
 
-    &.right {
-      margin-left: 2px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .close-icon {
+    animation: none;
   }
 }

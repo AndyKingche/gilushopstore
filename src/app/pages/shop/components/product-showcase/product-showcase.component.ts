@@ -399,7 +399,11 @@ export class ProductShowcaseComponent {
       currentIndex = 0;
       isAnimating = false;
 
+      /** 1 = forward, -1 = backward: the outgoing slide leaves the way the user pushed */
+      direction: 1 | -1 = 1;
+
       prev(): void {
+            this.direction = -1;
             this.animateTransition(() => {
                   if (this.currentIndex > 0) {
                         this.currentIndex--;
@@ -410,6 +414,7 @@ export class ProductShowcaseComponent {
       }
 
       next(): void {
+            this.direction = 1;
             this.animateTransition(() => {
                   if (this.currentIndex < this.categories.length - 1) {
                         this.currentIndex++;
@@ -424,12 +429,13 @@ export class ProductShowcaseComponent {
             
             this.isAnimating = true;
             
+            // Matches the 200ms exit in CSS; the new slide then settles in
             setTimeout(() => {
                   changeCallback();
                   setTimeout(() => {
                         this.isAnimating = false;
-                  }, 50);
-            }, 300);
+                  }, 30);
+            }, 200);
       }
 
       viewProducts(categoryId: string): void {

@@ -2,18 +2,67 @@
 @import 'mixins';
 
 .shop-page {
-  // padding: 40px 0 60px;
-  padding: 0px 0 0px;
+  padding: 0;
 }
 
 .products-section {
-  margin-top: 35px;
+  padding-top: clamp(48px, 6vw, 80px);
 }
 
-h1 {
-  font-size: 32px;
-  font-weight: 700;
-  margin: 20px 0;
+// ── Heading (same choreography as Home / Nosotros / FAQ) ────────────
+
+.shop-heading {
+  margin-bottom: 28px;
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+    transition:
+      opacity 800ms $ease-out,
+      transform 800ms $ease-out,
+      filter 800ms $ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+
+  .shop-heading__title .line > * {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 900ms $ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+
+  &.visible {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .shop-heading__title .line > * {
+      transform: none;
+    }
+  }
+}
+
+.shop-heading__eyebrow {
+  @include eyebrow;
+}
+
+.shop-heading__title {
+  @include display-title;
+  margin: 0;
   color: $dark;
-  letter-spacing: -0.5px;
+
+  em {
+    @include gradient-text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-heading .reveal,
+  .shop-heading .shop-heading__title .line > * {
+    transform: none !important;
+    filter: none !important;
+  }
 }

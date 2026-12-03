@@ -3,6 +3,19 @@
   <app-banner-marquee></app-banner-marquee>
   <div class="container products-section">
 
+    <header class="shop-heading" appScrollAnimation [animateOnce]="true">
+      <span class="shop-heading__eyebrow reveal" style="--d: 0ms">{{ brandNombre && !isSearching ? 'Marca' : 'Tienda' }}</span>
+      <h1 class="shop-heading__title" *ngIf="brandNombre && !isSearching; else allTitle">
+        <span class="line"><em style="--d: 60ms">{{ brandNombre }}</em></span>
+      </h1>
+      <ng-template #allTitle>
+        <h1 class="shop-heading__title">
+          <span class="line"><span style="--d: 60ms">Todos los</span></span>
+          <span class="line"><em style="--d: 130ms">productos</em></span>
+        </h1>
+      </ng-template>
+    </header>
+
     <app-search-filter
       [categories]="categories"
       [selectedCategoryIds]="selectedCategoryIds"
@@ -12,8 +25,6 @@
       (searchChange)="onSearchChange($event)"
       (isTyping)="onIsTyping($event)">
     </app-search-filter>
-
-    <h1 *ngIf="brandNombre && !isSearching">{{brandNombre}}</h1>
 
     <app-badge-buttons
       *ngIf="brandId && !isSearching"

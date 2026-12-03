@@ -1,9 +1,6 @@
 @import 'variables';
 @import 'mixins';
 
-$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-$ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
 .about-page {
   padding-bottom: 0;
 }
@@ -34,24 +31,7 @@ $ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: $pink-primary;
-  margin-bottom: 12px;
-
-  &::before {
-    content: '';
-    width: 24px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-  }
-
+  @include eyebrow;
   &--light {
     color: rgba($white, 0.85);
   }
@@ -59,10 +39,10 @@ $ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
 .section-title {
   font-family: $font-display;
-  font-size: clamp(38px, 5vw, 60px);
+  font-size: clamp(38px, 5vw, 64px);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   margin: 0 0 16px;
   text-align: inherit;
 
@@ -143,7 +123,7 @@ $ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
 .schedule-section {
   position: relative;
-  padding: 112px 0;
+  padding: $section-space 0;
   background: $pink-primary;
   overflow: hidden;
   isolation: isolate;
@@ -231,7 +211,7 @@ $ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 // ── Contact ─────────────────────────────────────────────────────────
 
 .contact-section {
-  padding: 112px 0;
+  padding: $section-space 0;
   background: linear-gradient(180deg, $gray-100 0%, $white 100%);
 
   .split {

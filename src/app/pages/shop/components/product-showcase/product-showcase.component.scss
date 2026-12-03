@@ -1,288 +1,273 @@
 @import 'variables';
 @import 'mixins';
 
-.product-showcase {
+:host {
+  display: block;
+}
+
+.showcase {
   position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  margin: 0 auto 28px;
+  padding: 28px 0 40px;
+  overflow: clip;
+  isolation: isolate;
+
+  // Same ambient glow language as the home hero
+  &::before {
+    content: '';
+    position: absolute;
+    top: -260px;
+    right: -180px;
+    z-index: -1;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($pink-light, 0.45) 0%, rgba($pink-light, 0) 70%);
+    pointer-events: none;
+  }
 }
 
-.showcase-card {
-  flex: 1;
-  min-width: 0;
+.showcase__card {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(360px, 0.82fr);
-  min-height: 420px;
-  height: clamp(420px, 38vw, 560px);
-  overflow: hidden;
-  background: $white;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  animation: showcase-rise 900ms $ease-out both;
 }
 
-.card-image {
-  min-width: 0;
-  background-color: #f8eef1;
-  background-size: contain;
+// ── Media ──────────────────────────────────────────────────────────
+
+.showcase__media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 25%, rgba($white, 0.9) 0%, rgba($white, 0) 45%),
+    linear-gradient(150deg, #fff7f8 0%, rgba($pink-light, 0.55) 55%, rgba($blue-soft, 0.6) 100%);
+  box-shadow: 0 40px 80px -48px rgba($pink-primary, 0.55);
+}
+
+.showcase__image {
+  position: absolute;
+  inset: 0;
   background-position: center;
   background-repeat: no-repeat;
-  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  background-size: contain;
+  // Settle in: slower and softer than the exit
+  transition:
+    opacity 420ms $ease-out,
+    transform 520ms $ease-out,
+    filter 420ms $ease-out;
 
-  &.fade-out {
-    opacity: 0.65;
-  }
-
-  &.fade-in {
-    opacity: 1;
-  }
-}
-
-.card-info {
-  min-width: 0;
-  padding: clamp(24px, 3vw, 40px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: $white;
-
-  h3 {
-    font-family: $font-display;
-    font-size: clamp(23px, 2.2vw, 30px);
-    font-weight: 700;
-    line-height: 1.2;
-    color: $dark;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    .category-icon {
-      flex: 0 0 38px;
-      width: 38px;
-      height: 38px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      ::ng-deep svg {
-        width: 100%;
-        height: 100%;
-      }
-    }
-  }
-
-  p {
-    max-width: 34ch;
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 20px;
-    line-height: 1.6;
-  }
-
-  .brands {
-    display: flex;
-    gap: 7px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
-
-  .brand-badge {
-    max-width: 100%;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.4;
-    background: darken($dark, 0%);
-    color: $white;
-  }
-
-  .btn-view {
-    align-self: flex-start;
-    min-height: 42px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 8px;
-    background: darken($pink-primary, 0%);
-    color: $white;
-    font-family: $font-primary;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
-
-    &:active {
-      transform: scale(0.97);
-    }
-
-    &:focus-visible {
-      outline: 2px solid $pink-primary;
-      outline-offset: 3px;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .btn-view:hover {
-      background: darken($pink-primary, 20%);
-      box-shadow: 0 4px 12px rgba($pink-primary, 0.2);
-    }
+  .is-switching & {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(calc(var(--dir, 1) * -24px)) scale(0.98);
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease,
+      filter 200ms ease;
   }
 }
 
-.nav-arrow {
+.showcase__arrow {
+  @include round-control(46px);
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: $white;
-  border: 1px solid rgba($dark, 0.12);
-  color: $dark;
+  z-index: 2;
+  margin-top: -23px;
+  border-color: rgba($white, 0.7);
+  background: rgba($white, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px -10px rgba($dark, 0.35);
+
+  &--prev {
+    left: 16px;
+  }
+
+  &--next {
+    right: 16px;
+  }
+}
+
+// ── Info ───────────────────────────────────────────────────────────
+
+.showcase__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.showcase__eyebrow {
+  @include eyebrow;
+}
+
+.showcase__title {
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
-  z-index: 10;
+  gap: 14px;
+  margin: 0 0 16px;
+  color: $dark;
+  font-family: $font-display;
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
 
-  &:active {
-    transform: translateY(-50%) scale(0.97);
-  }
+.showcase__icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 10px;
+  border-radius: $radius-md;
+  background: $white;
+  box-shadow: 0 10px 24px -14px rgba($pink-primary, 0.6);
 
-  &:focus-visible {
-    outline: 2px solid $pink-primary;
-    outline-offset: 3px;
-  }
-
-  &.prev {
-    left: 20px;
-  }
-
-  &.next {
-    left: calc(68.7% - 21px);
-    right: auto;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: darken($pink-primary, 14%);
-      border-color: darken($pink-primary, 14%);
-      color: $white;
-      box-shadow: 0 4px 12px rgba($pink-primary, 0.2);
-    }
+  ::ng-deep svg {
+    width: 100%;
+    height: 100%;
   }
 }
 
-@media (min-width: 901px) and (max-width: 1150px) {
-  .nav-arrow.next {
-    left: calc(100% - 381px);
+.showcase__desc {
+  max-width: 38ch;
+  margin: 0 0 22px;
+  color: $text-muted;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.showcase__brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 30px;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase__brand {
+  padding: 7px 14px;
+  border: 1px solid rgba($dark, 0.1);
+  border-radius: $radius-pill;
+  background: $white;
+  color: $dark;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+// Text swaps with a short blur so the two states read as one change
+.showcase__swap {
+  transition:
+    opacity 360ms $ease-out,
+    filter 360ms $ease-out,
+    transform 360ms $ease-out;
+
+  .is-switching & {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+    transition:
+      opacity 180ms ease,
+      filter 180ms ease,
+      transform 180ms ease;
   }
 }
+
+.showcase__cta {
+  @include pill-cta;
+}
+
+// ── Responsive ─────────────────────────────────────────────────────
 
 @media (max-width: 900px) {
-  .product-showcase {
-    width: 100%;
-    margin: 0 auto 24px;
+  .showcase {
+    padding: 20px 0 32px;
   }
 
-  .showcase-card {
-    grid-template-columns: 1fr;
-    height: auto;
-    min-height: 0;
+  .showcase__card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 
-  .card-image {
-    height: clamp(280px, 58vw, 430px);
-  }
-
-  .card-info {
-    padding: 24px;
-
-    h3 {
-      font-size: 25px;
-    }
-  }
-
-  .nav-arrow {
-    top: clamp(140px, 29vw, 220px);
-    right: 16px;
-
-    &.prev {
-      left: 16px;
-    }
-
-    &.next {
-      left: auto;
-    }
+  .showcase__media {
+    aspect-ratio: 4 / 3;
+    border-radius: $radius-lg;
   }
 }
 
-@include mobile {
-  .product-showcase {
+@media (max-width: 600px) {
+  .showcase__media {
+    aspect-ratio: 1;
+  }
+
+  .showcase__arrow {
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+
+    &--prev {
+      left: 10px;
+    }
+
+    &--next {
+      right: 10px;
+    }
+  }
+
+  .showcase__title {
+    font-size: clamp(30px, 9vw, 38px);
+  }
+
+  .showcase__icon {
+    width: 46px;
+    height: 46px;
+    padding: 8px;
+    border-radius: $radius-sm;
+  }
+
+  .showcase__desc {
+    font-size: 15px;
+  }
+
+  .showcase__brands {
+    margin-bottom: 24px;
+  }
+
+  .showcase__brand {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .showcase__cta {
     width: 100%;
-    margin: 0 auto 20px;
+    justify-content: space-between;
   }
+}
 
-  .card-image {
-    height: clamp(280px, 72vw, 340px);
-  }
-
-  .card-info {
-    padding: 20px;
-
-    h3 {
-      font-size: 23px;
-      gap: 10px;
-      margin-bottom: 8px;
-
-      .category-icon {
-        flex-basis: 34px;
-        width: 34px;
-        height: 34px;
-      }
-    }
-
-    p {
-      margin-bottom: 16px;
-      font-size: 13px;
-    }
-
-    .brands {
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-
-    .brand-badge {
-      padding: 4px 8px;
-      font-size: 10px;
-    }
-
-    .btn-view {
-      width: 100%;
-    }
-  }
-
-  .nav-arrow {
-    top: clamp(140px, 36vw, 170px);
-    width: 38px;
-    height: 38px;
-
-    &.prev {
-      left: 12px;
-    }
-
-    &.next {
-      right: 12px;
-      left: auto;
-    }
+@keyframes showcase-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-image,
-  .nav-arrow,
-  .card-info .btn-view {
-    transition: none;
+  .showcase__card {
+    animation: none;
+  }
+
+  .showcase__image,
+  .showcase__swap,
+  .is-switching .showcase__image,
+  .is-switching .showcase__swap {
+    transform: none;
+    filter: none;
   }
 }

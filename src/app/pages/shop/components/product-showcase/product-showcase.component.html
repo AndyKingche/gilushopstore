@@ -1,35 +1,54 @@
-<div class="product-showcase">
-  <button class="nav-arrow prev" (click)="prev()">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="15 18 9 12 15 6"></polyline>
-    </svg>
-  </button>
+<section class="showcase" aria-roledescription="carrusel" aria-label="Categorías destacadas">
+  <div class="container">
+    <div class="showcase__card"
+         [class.is-switching]="isAnimating"
+         [style.--dir]="direction">
 
-  <div class="showcase-card">
-    <div class="card-image"
-         [class.fade-out]="isAnimating"
-         [class.fade-in]="!isAnimating"
-         [style.background-image]="'url(' + currentCategory.imageUrl + ')'">
-      <!-- <span class="category-name">{{ currentCategory.name }}</span> -->
-    </div>
-    <div class="card-info">
-      <h3>
-        <span class="category-icon" *ngIf="currentCategory.iconSvg" [innerHTML]="getCategoryIcon(currentCategory.iconSvg)"></span>
-        {{ currentCategory.name }}
-      </h3>
-      <p>{{ currentCategory.description }}</p>
-      <div class="brands">
-        <span class="brand-badge" *ngFor="let brand of currentCategory.brands">{{ brand }}</span>
+      <div class="showcase__media">
+        <div class="showcase__image"
+             role="img"
+             [attr.aria-label]="currentCategory.name"
+             [style.background-image]="'url(' + currentCategory.imageUrl + ')'">
+        </div>
+
+        <button class="showcase__arrow showcase__arrow--prev"
+                type="button"
+                aria-label="Categoría anterior"
+                (click)="prev()">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <button class="showcase__arrow showcase__arrow--next"
+                type="button"
+                aria-label="Siguiente categoría"
+                (click)="next()">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
       </div>
-      <button class="btn-view" (click)="viewProducts(currentCategory.id)">
-        Ver productos →
-      </button>
+
+      <div class="showcase__info" aria-live="polite">
+        <span class="showcase__eyebrow">Explora por categoría</span>
+
+        <h2 class="showcase__title">
+          <span class="showcase__icon"
+                *ngIf="currentCategory.iconSvg"
+                aria-hidden="true"
+                [innerHTML]="getCategoryIcon(currentCategory.iconSvg)"></span>
+          <span class="showcase__swap">{{ currentCategory.name }}</span>
+        </h2>
+
+        <p class="showcase__desc showcase__swap">{{ currentCategory.description }}</p>
+
+        <ul class="showcase__brands showcase__swap" aria-label="Marcas disponibles">
+          <li class="showcase__brand" *ngFor="let brand of currentCategory.brands">{{ brand }}</li>
+        </ul>
+
+        <button class="showcase__cta" type="button" (click)="viewProducts(currentCategory.id)">
+          Ver productos
+          <span class="showcase__cta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
-
-  <button class="nav-arrow next" (click)="next()">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-  </button>
-</div>
+</section>

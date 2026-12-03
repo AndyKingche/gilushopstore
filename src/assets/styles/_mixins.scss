@@ -139,3 +139,192 @@
   background: $bg-color;
   color: $white;
 }
+
+// ── Design system mixins ────────────────────────────────────────────
+
+// Small uppercase label with a leading hairline ("— MARCAS")
+@mixin eyebrow($color: $pink-primary) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: $color;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+}
+
+// Section headline: masked lines (.line > *) + gradient italic accent (em)
+@mixin display-title {
+  font-family: $font-display;
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+
+  .line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.08em 0.08em 0;
+    margin-bottom: -0.08em;
+  }
+
+  em {
+    font-style: italic;
+    font-weight: 700;
+  }
+}
+
+@mixin gradient-text {
+  background: linear-gradient(100deg, $pink-primary 10%, $pink-medium 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+// Pressable feedback shared by every button
+@mixin pressable($scale: 0.97) {
+  transition: transform 160ms $ease-out;
+
+  &:active {
+    transform: scale($scale);
+  }
+}
+
+// Primary pill CTA with a white icon disc ("Comprar maquillaje  (→)")
+// Markup: <button class="x"> Label <span class="x__icon"><svg/></span></button>
+@mixin pill-cta {
+  position: relative;
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 7px 0 26px;
+  border: 0;
+  border-radius: $radius-pill;
+  background: $pink-primary;
+  color: $white;
+  font-family: $font-primary;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 14px 30px -12px rgba($pink-primary, 0.75);
+  transition:
+    box-shadow 200ms ease,
+    transform 160ms $ease-out;
+
+  // Dark fill wipes in from the left on hover
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: $dark;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 400ms $ease-out;
+  }
+
+  &__icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: $white;
+    color: $pink-primary;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+      transition: transform 220ms $ease-out;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: 0 16px 32px -12px rgba($dark, 0.45);
+
+      &::before {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    &:hover &__icon svg {
+      transform: translateX(3px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $pink-primary;
+    outline-offset: 4px;
+  }
+}
+
+// Round icon button (carousel arrows, pagination arrows)
+@mixin round-control($size: 44px) {
+  display: grid;
+  width: $size;
+  height: $size;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba($dark, 0.1);
+  border-radius: 50%;
+  background: $white;
+  color: $dark;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms $ease-out;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: $pink-primary;
+      background: $pink-primary;
+      color: $white;
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $pink-primary;
+    outline-offset: 3px;
+  }
+}

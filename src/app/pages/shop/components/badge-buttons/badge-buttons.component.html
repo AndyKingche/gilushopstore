@@ -1,15 +1,27 @@
 <div class="badge-container">
-  <button class="nav-arrow left" (click)="scroll('left')" *ngIf="showArrows">‹</button>
-  <div class="badge-scroll" #scrollContainer>
-    <div class="badge-wrapper" *ngFor="let category of visibleCategories">
-      <span
+  <button class="nav-arrow" type="button" aria-label="Ver categorías anteriores" (click)="scroll('left')" *ngIf="showArrows">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg>
+  </button>
+  <div class="badge-scroll" #scrollContainer role="group" aria-label="Filtrar por categoría">
+    <div class="badge-wrapper" *ngFor="let category of visibleCategories" [class.active]="isSelected(category.id)">
+      <button
+        type="button"
         class="badge-button"
-        [class.active]="isSelected(category.id)"
+        [attr.aria-pressed]="isSelected(category.id)"
         (click)="onBadgeClick(category.id)">
         {{ category.categoryName }}
-      </span>
-      <span class="close-icon" *ngIf="isSelected(category.id)" (click)="onRemove($event, category.id)">×</span>
+      </button>
+      <button
+        type="button"
+        class="close-icon"
+        *ngIf="isSelected(category.id)"
+        [attr.aria-label]="'Quitar filtro ' + category.categoryName"
+        (click)="onRemove($event, category.id)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" /></svg>
+      </button>
     </div>
   </div>
-  <button class="nav-arrow right" (click)="scroll('right')" *ngIf="showArrows">›</button>
+  <button class="nav-arrow" type="button" aria-label="Ver más categorías" (click)="scroll('right')" *ngIf="showArrows">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+  </button>
 </div>

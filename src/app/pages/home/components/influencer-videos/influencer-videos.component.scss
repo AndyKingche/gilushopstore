@@ -1,12 +1,10 @@
 @import 'variables';
 @import 'mixins';
 
-$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-
 // Dark editorial band to give the page rhythm (palette: $dark + pinks)
 .influencer-section {
   position: relative;
-  padding: clamp(80px, 9vw, 128px) 0;
+  padding: $section-space 0;
   background: $dark;
   color: $white;
   overflow: hidden;
@@ -38,23 +36,7 @@ $ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   margin-bottom: 44px;
 
   .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    color: $pink-light;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-
-    &::before {
-      content: '';
-      width: 28px;
-      height: 1px;
-      background: currentColor;
-      opacity: 0.6;
-    }
+    @include eyebrow($pink-light);
   }
 
   .reveal {
@@ -108,7 +90,7 @@ $ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   font-family: $font-display;
   font-size: clamp(38px, 5vw, 64px);
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   line-height: 1;
 
   em {
