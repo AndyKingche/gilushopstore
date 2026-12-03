@@ -1,9 +1,10 @@
 <section class="brand-story">
   <div class="container">
     <div class="story-grid">
-      <div class="story-text" appScrollAnimation>
-        <div class="title-with-icon">
-          <svg width="80" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg" class="book-icon">
+      <div class="story-text" appScrollAnimation [animateOnce]="true">
+        <div class="story-heading">
+          <div class="icon-tile reveal" style="--d: 0ms">
+            <svg viewBox="100 30 480 420" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="book-icon">
             <!-- Cuerpo del libro -->
             <g transform="translate(190, 40)">
               <!-- Sombra -->
@@ -99,73 +100,89 @@
             <text font-family="sans-serif" font-size="10" fill="#D95F80" text-anchor="middle" x="340" y="418"
               font-weight="500">hoy</text>
           </svg>
-          <h2>Nuestra historia</h2>
+          </div>
+          <span class="eyebrow reveal" style="--d: 60ms">Sobre Gilú</span>
+          <h2 class="headline">
+            <span class="line"><span style="--d: 100ms">Nuestra</span></span>
+            <span class="line"><em style="--d: 180ms">historia</em></span>
+          </h2>
         </div>
-        <p> <strong> Gilú </strong> nació del amor por el maquillaje y por resaltar la belleza auténtica de cada
-          persona. Somos orgullosamente <strong>
-            la primera tienda en Otavalo, Ecuador, especializada en maquillaje de marcas reconocidas internacionalmente
-            ,
-          </strong> acercando a nuestra comunidad productos originales y de alta calidad que antes solo se
-          encontraban en grandes ciudades.
 
-          En Gilú creemos que el maquillaje es más que un producto: es una forma de expresión, confianza y creatividad.
-          Por eso seleccionamos cuidadosamente cada artículo, trabajando con marcas queridas en el mundo de la belleza
-          como; <strong>Maybelline, e.l.f. , NYX, Loreal, Milani, Kiko Milano, Rhode, Rare Beauty, Huda Beauty, Fenty
-            Beauty, Star Face, Sheglam, Mixsoon, Anua, Skin 1004, Purito</strong>, para ofrecerte lo mejor del maquillaje de media y alta gama.
-
-          Nuestro compromiso es brindarte una experiencia cercana, confiable y llena de inspiración, donde puedas
-          descubrir productos que resalten tu estilo, tu personalidad y tu belleza única.
-
-          <strong>
-            Gilú no es solo maquillaje… es confianza, estilo y belleza pensada para ti.
-          </strong>
-
+        <p class="lead reveal" style="--d: 260ms">
+          <strong>Gilú</strong> nació del amor por el maquillaje y por resaltar la belleza auténtica de cada persona.
+          Somos orgullosamente <strong>la primera tienda en Otavalo, Ecuador, especializada en maquillaje de marcas
+          reconocidas internacionalmente</strong>, acercando a nuestra comunidad productos originales y de alta calidad
+          que antes solo se encontraban en grandes ciudades.
         </p>
 
-        <div class="mission-block">
-          <h3>Nuestra misión</h3>
-          <p>{{ mission }}</p>
-        </div>
+        <ul class="stats reveal" style="--d: 320ms">
+          <li class="stat">
+            <span class="stat__value">1<sup>ra</sup></span>
+            <span class="stat__label">tienda especializada en Otavalo</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">{{ brands.length }}<sup>+</sup></span>
+            <span class="stat__label">marcas internacionales</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">100<sup>%</sup></span>
+            <span class="stat__label">productos originales</span>
+          </li>
+        </ul>
 
-        <div class="brands-we-carry">
-          <span class="brand-chip">Maybelline</span>
-          <span class="brand-chip">e.l.f.</span>
-          <span class="brand-chip">NYX</span>
-          <span class="brand-chip">Loreal</span>
-          <span class="brand-chip">Rare Beauty</span>
-          <span class="brand-chip">Huda Beauty</span>
-          <span class="brand-chip">Fenty Beauty</span>
-          <span class="brand-chip">Rhode</span>
-          <span class="brand-chip">Milani</span>
-          <span class="brand-chip">Went n Wild</span>
-          <span class="brand-chip">Star Face</span>
-          <span class="brand-chip">Mixsoon</span>
-          <span class="brand-chip">Anua</span>
-          <span class="brand-chip">Skin 1004</span>
-          <span class="brand-chip">Dr.Althea</span>
-          <span class="brand-chip">Medicube</span>
-          <span class="brand-chip">Purito</span>
+        <p class="reveal" style="--d: 380ms">
+          En Gilú creemos que el maquillaje es más que un producto: es una forma de expresión, confianza y creatividad.
+          Por eso seleccionamos cuidadosamente cada artículo, trabajando con marcas queridas en el mundo de la belleza
+          para ofrecerte lo mejor del maquillaje de media y alta gama.
+        </p>
 
-        </div>
+        <p class="reveal" style="--d: 420ms">
+          Nuestro compromiso es brindarte una experiencia cercana, confiable y llena de inspiración, donde puedas
+          descubrir productos que resalten tu estilo, tu personalidad y tu belleza única.
+        </p>
+
+        <p class="signature reveal" style="--d: 460ms">Gilú no es solo maquillaje… es confianza, estilo y belleza pensada para ti.</p>
+
+        <figure class="mission-block reveal" style="--d: 500ms">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <figcaption>Nuestra misión</figcaption>
+          <blockquote>{{ mission }}</blockquote>
+        </figure>
       </div>
 
-      <!-- <div class="story-image" appScrollAnimation>
-        <div class="image-placeholder" [style.background-image]="'url(https://i.ibb.co/twmnLTmf/IMG-5842.jpg)'">
-          <span>Gilú Shop</span>
+      <div class="story-image" appScrollAnimation [animateOnce]="true" [threshold]="0.2">
+        <div class="image-frame">
+          <div class="image-reveal">
+            <img
+              class="image-placeholder"
+              src="https://i.ibb.co/twmnLTmf/IMG-5842.jpg"
+              alt="Gilú Shop tienda de maquillaje en Otavalo Ecuador"
+              loading="lazy"
+              width="600"
+              height="700"
+            />
+          </div>
+          <div class="image-badge">
+            <span class="image-badge__dot" aria-hidden="true"></span>
+            <span>
+              <small>Desde Otavalo, Ecuador</small>
+              Primera tienda de maquillaje original
+            </span>
+          </div>
         </div>
-      </div> -->
-      <div class="story-image" appScrollAnimation>
-
-        <img
-        class="image-placeholder"
-          src="https://i.ibb.co/twmnLTmf/IMG-5842.jpg"
-          alt="Gilú Shop tienda de maquillaje en Otavalo Ecuador"
-          loading="lazy"
-          width="600"
-          height="700"
-        />
-
       </div>
+    </div>
+  </div>
+
+  <div class="brands" aria-label="Marcas que encontrarás">
+    <span class="brands-label">Marcas que encontrarás</span>
+    <div class="marquee">
+      <ul class="marquee__track">
+        <li class="brand-chip" *ngFor="let brand of brands">{{ brand }}</li>
+      </ul>
+      <ul class="marquee__track" aria-hidden="true">
+        <li class="brand-chip" *ngFor="let brand of brands">{{ brand }}</li>
+      </ul>
     </div>
   </div>
 </section>

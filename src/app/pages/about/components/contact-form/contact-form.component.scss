@@ -1,174 +1,421 @@
 @import 'variables';
 @import 'mixins';
 
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$error: #e74c3c;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
 .contact-form-wrapper {
-  max-width: 600px;
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 800ms $ease-out 150ms,
+    transform 800ms $ease-out 150ms;
+}
+
+:host(.visible) .contact-form-wrapper {
+  opacity: 1;
+  transform: none;
+}
+
+.contact-form-wrapper {
+  width: 100%;
+  max-width: 640px;
   margin: 0 auto;
 }
 
 .contact-form {
+  position: relative;
   background: $white;
   padding: 40px;
-  border-radius: 20px;
-  border: 2px solid $gray-400;  
-  @include card-shadow;
-  
-  // Efecto de borde titilante con color rosa
-  position: relative;
-  animation: borderGlow 2s ease-in-out infinite alternate;
+  border-radius: 28px;
+  border: 1px solid $gray-300;
+  box-shadow:
+    0 1px 2px rgba($dark, 0.04),
+    0 24px 56px -24px rgba($pink-primary, 0.28);
+
+  // Thin brand accent along the top edge
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 40px;
+    right: 40px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, $pink-light, $pink-primary, $pink-medium);
+  }
 }
 
-// Animación del borde titilante
-@keyframes borderGlow {
-  0% {
-    border-color: $gray-400;
-    box-shadow: 
-      0 0 5px rgba($pink-primary, 0.1),
-      0 0 10px rgba($pink-primary, 0.05);
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
-  50% {
-    border-color: $pink-primary;
-    box-shadow: 
-      0 0 10px rgba($pink-primary, 0.3),
-      0 0 20px rgba($pink-primary, 0.15),
-      0 0 30px rgba($pink-primary, 0.1);
+}
+
+.form-head {
+  margin-bottom: 28px;
+
+  h3 {
+    font-family: $font-display;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $dark;
+    margin: 0 0 4px;
   }
-  100% {
-    border-color: lighten($pink-primary, 15%);
-    box-shadow: 
-      0 0 8px rgba($pink-primary, 0.25),
-      0 0 15px rgba($pink-primary, 0.12);
+
+  p {
+    font-size: 13px;
+    color: lighten($dark, 50%);
+    margin: 0;
   }
 }
 
 .form-group {
-  margin-bottom: 20px;
-  
-  label {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    color: $dark;
-    margin-bottom: 8px;
-  }
-  
-  input,
-  textarea {
-    width: 100%;
-    padding: 14px 16px;
-    border: 2px solid #b4b2b2;
-    border-radius: 12px;
-    font-size: 15px;
-    font-family: inherit;
-    transition: all 0.3s ease;
-    outline: none;
-    color: $dark;
-    
-    &:focus {
-      border-color: $pink-primary;
-      box-shadow: 0 0 0 3px rgba($pink-primary, 0.1);
-    }
-    
-    &.error {
-      border-color: #e74c3c;
-    }
-  }
-  
-  textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-  
+  margin-bottom: 16px;
+
   .error-msg {
     display: block;
     font-size: 12px;
-    color: #e74c3c;
-    margin-top: 6px;
+    font-weight: 600;
+    color: $error;
+    margin: 6px 0 0 4px;
+    animation: errorIn 200ms $ease-out;
+  }
+}
+
+// Floating label field
+.field {
+  position: relative;
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 26px 16px 10px;
+    border: 1px solid $gray-300;
+    border-radius: 16px;
+    background: $gray-100;
+    font-size: 15px;
+    font-family: inherit;
+    color: $dark;
+    outline: none;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 200ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:focus) {
+        border-color: $gray-400;
+      }
+    }
+
+    &:focus {
+      background: $white;
+      border-color: $pink-primary;
+      box-shadow: 0 0 0 4px rgba($pink-primary, 0.12);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 148px;
+    line-height: 1.6;
+    padding-top: 30px;
+  }
+
+  label {
+    position: absolute;
+    left: 17px;
+    top: 18px;
+    font-size: 15px;
+    font-weight: 500;
+    color: lighten($dark, 50%);
+    pointer-events: none;
+    transform-origin: left top;
+    transition:
+      transform 200ms $ease-out,
+      color 150ms ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 34px);
+  }
+
+  // Label floats up when focused or filled
+  input:focus + label,
+  input:not(:placeholder-shown) + label,
+  textarea:focus + label,
+  textarea:not(:placeholder-shown) + label {
+    transform: translateY(-10px) scale(0.78);
+    font-weight: 700;
+  }
+
+  input:focus + label,
+  textarea:focus + label {
+    color: $pink-primary;
+  }
+}
+
+.has-error .field {
+  input,
+  textarea {
+    border-color: $error;
+    background: rgba($error, 0.03);
+
+    &:focus {
+      box-shadow: 0 0 0 4px rgba($error, 0.12);
+    }
+  }
+
+  label {
+    color: $error !important;
   }
 }
 
 .btn-submit {
-  @include button-primary;
+  position: relative;
   width: 100%;
-  padding: 16px;
+  margin-top: 8px;
+  padding: 8px 8px 8px 28px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  border-radius: 999px;
+  background: $pink-primary;
+  color: $white;
+  font-family: $font-primary;
   font-size: 16px;
-  
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 24px -10px rgba($pink-primary, 0.7);
+  transition:
+    box-shadow 200ms ease,
+    transform 160ms $ease-out;
+
+  // Darker fill wipes in from the left on hover
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: darken($pink-primary, 8%);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 350ms $ease-out;
+    z-index: -1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      box-shadow: 0 14px 28px -10px rgba($pink-primary, 0.8);
+
+      &::before {
+        clip-path: inset(0 0 0 0);
+      }
+
+      .btn-icon svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 3px;
+  }
+
   &:disabled {
-    background: $gray-400;
-    cursor: not-allowed;
-    transform: none;
-    
-    &:hover {
-      transform: none;
+    cursor: progress;
+    opacity: 0.85;
+    justify-content: center;
+    padding-left: 8px;
+  }
+
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $white;
+    color: $pink-primary;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 200ms $ease-out;
     }
   }
 }
 
-// Modal
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-  animation: fadeIn 0.3s ease;
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba($white, 0.35);
+  border-top-color: $white;
+  animation: spin 600ms linear infinite;
 }
 
+// ── Success modal ───────────────────────────────────────────────────
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba($dark, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+}
+
+// Centered without transform, so the Angular scale animation doesn't fight it
 .success-modal {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   z-index: 1001;
-  width: 90%;
+  width: calc(100% - 32px);
   max-width: 400px;
 }
 
 .modal-card {
   background: $white;
-  padding: 40px;
-  border-radius: 20px;
+  padding: 40px 32px 32px;
+  border-radius: 28px;
   text-align: center;
-  animation: pulse 0.3s ease;
-  
+  box-shadow: 0 32px 64px -16px rgba($dark, 0.35);
+
   .check-icon {
     width: 64px;
     height: 64px;
-    background: $pink-primary;
-    color: $white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    font-weight: 700;
     margin: 0 auto 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba($pink-light, 0.5);
+    color: $pink-primary;
+    box-shadow: 0 0 0 8px rgba($pink-light, 0.25);
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    // Checkmark draws itself after the card lands
+    .check-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: drawCheck 400ms $ease-out 220ms forwards;
+    }
   }
-  
+
   h3 {
     font-family: $font-display;
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: $dark;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
-  
+
   p {
-    font-size: 14px;
-    color: lighten($dark, 30%);
-    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: lighten($dark, 40%);
+    margin-bottom: 28px;
   }
-  
+
   .btn-primary {
-    @include button-primary;
     width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 999px;
+    background: $dark;
+    color: $white;
+    font-family: $font-primary;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 200ms ease, transform 160ms $ease-out;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: lighten($dark, 12%);
+      }
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
   }
 }
 
 @include mobile {
   .contact-form {
-    padding: 24px;
+    padding: 28px 20px;
+    border-radius: 24px;
+
+    &::before {
+      left: 24px;
+      right: 24px;
+    }
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes errorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-form-wrapper {
+    transform: none !important;
+  }
+
+  .modal-card .check-icon .check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .btn-submit::before {
+    transition: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -1,60 +1,66 @@
 <div class="contact-form-wrapper">
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="contact-form">
-    <div class="form-group">
-      <label for="name">Nombre completo</label>
-      <input 
-        type="text" 
-        id="name" 
-        formControlName="name"
-        [class.error]="f['name'].touched && f['name'].errors">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="contact-form" novalidate>
+    <div class="form-head">
+      <h3>Envíanos un mensaje</h3>
+      <p>Todos los campos son obligatorios</p>
+    </div>
+
+    <div class="form-group" [class.has-error]="f['name'].touched && f['name'].errors">
+      <div class="field">
+        <input type="text" id="name" formControlName="name" autocomplete="name" placeholder=" ">
+        <label for="name">Nombre completo</label>
+      </div>
       <span class="error-msg" *ngIf="f['name'].touched && f['name'].errors?.['required']">El nombre es requerido</span>
       <span class="error-msg" *ngIf="f['name'].touched && f['name'].errors?.['minlength']">Mínimo 2 caracteres</span>
     </div>
-    
-    <div class="form-group">
-      <label for="email">Correo electrónico</label>
-      <input 
-        type="email" 
-        id="email" 
-        formControlName="email"
-        [class.error]="f['email'].touched && f['email'].errors">
-      <span class="error-msg" *ngIf="f['email'].touched && f['email'].errors?.['required']">El correo es requerido</span>
-      <span class="error-msg" *ngIf="f['email'].touched && f['email'].errors?.['email']">Correo inválido</span>
+
+    <div class="form-row">
+      <div class="form-group" [class.has-error]="f['email'].touched && f['email'].errors">
+        <div class="field">
+          <input type="email" id="email" formControlName="email" autocomplete="email" placeholder=" ">
+          <label for="email">Correo electrónico</label>
+        </div>
+        <span class="error-msg" *ngIf="f['email'].touched && f['email'].errors?.['required']">El correo es requerido</span>
+        <span class="error-msg" *ngIf="f['email'].touched && f['email'].errors?.['email']">Correo inválido</span>
+      </div>
+
+      <div class="form-group" [class.has-error]="f['phone'].touched && f['phone'].errors">
+        <div class="field">
+          <input type="tel" id="phone" formControlName="phone" autocomplete="tel" placeholder=" ">
+          <label for="phone">Teléfono</label>
+        </div>
+        <span class="error-msg" *ngIf="f['phone'].touched && f['phone'].errors?.['required']">El teléfono es requerido</span>
+        <span class="error-msg" *ngIf="f['phone'].touched && f['phone'].errors?.['pattern']">Teléfono inválido</span>
+      </div>
     </div>
-    
-    <div class="form-group">
-      <label for="phone">Teléfono</label>
-      <input 
-        type="tel" 
-        id="phone" 
-        formControlName="phone"
-        [class.error]="f['phone'].touched && f['phone'].errors">
-      <span class="error-msg" *ngIf="f['phone'].touched && f['phone'].errors?.['required']">El teléfono es requerido</span>
-      <span class="error-msg" *ngIf="f['phone'].touched && f['phone'].errors?.['pattern']">Teléfono inválido</span>
-    </div>
-    
-    <div class="form-group">
-      <label for="message">Mensaje</label>
-      <textarea 
-        id="message" 
-        formControlName="message"
-        rows="5"
-        [class.error]="f['message'].touched && f['message'].errors"></textarea>
+
+    <div class="form-group" [class.has-error]="f['message'].touched && f['message'].errors">
+      <div class="field">
+        <textarea id="message" formControlName="message" rows="5" placeholder=" "></textarea>
+        <label for="message">Tu mensaje</label>
+      </div>
       <span class="error-msg" *ngIf="f['message'].touched && f['message'].errors?.['required']">El mensaje es requerido</span>
       <span class="error-msg" *ngIf="f['message'].touched && f['message'].errors?.['minlength']">Mínimo 10 caracteres</span>
     </div>
-    
+
     <button type="submit" class="btn-submit" [disabled]="isSending">
-      <span *ngIf="!isSending">Enviar mensaje</span>
-      <span *ngIf="isSending">Enviando...</span>
+      <span class="btn-label">
+        <span class="spinner" *ngIf="isSending" aria-hidden="true"></span>
+        {{ isSending ? 'Enviando…' : 'Enviar mensaje' }}
+      </span>
+      <span class="btn-icon" *ngIf="!isSending" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
     </button>
   </form>
-  
+
   <!-- Success Modal -->
-  <div class="modal-overlay" *ngIf="showModal" (click)="onModalOk()"></div>
-  <div class="success-modal" *ngIf="showModal" @fadeIn>
+  <div class="modal-overlay" *ngIf="showModal" @fadeOverlay (click)="onModalOk()"></div>
+  <div class="success-modal" *ngIf="showModal" @fadeIn role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="check-icon">✓</div>
+      <div class="check-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="check-path" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
       <h3>¡Mensaje enviado! 💕</h3>
       <p>Gracias por escribirnos. Te contactamos muy pronto.</p>
       <button (click)="onModalOk()" class="btn-primary">OK</button>

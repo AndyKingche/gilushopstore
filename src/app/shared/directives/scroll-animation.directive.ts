@@ -7,6 +7,8 @@ import { isPlatformBrowser } from '@angular/common';
 export class ScrollAnimationDirective implements OnInit, OnDestroy {
   @Input() appScrollAnimation: string = 'fade-in';
   @Input() threshold: number = 0.1;
+  /** When true, the element stays visible after its first reveal. */
+  @Input() animateOnce: boolean = false;
   private observer: IntersectionObserver | null = null;
 
   constructor(
@@ -21,6 +23,9 @@ export class ScrollAnimationDirective implements OnInit, OnDestroy {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               this.el.nativeElement.classList.add('visible');
+              if (this.animateOnce) {
+                this.observer?.unobserve(this.el.nativeElement);
+              }
             } else {
               this.el.nativeElement.classList.remove('visible');
             }

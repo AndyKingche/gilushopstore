@@ -7,7 +7,13 @@ import { SeoService } from '../../../../core/services/seo.service';
   styleUrls: ['./brand-story.component.scss']
 })
 export class BrandStoryComponent implements OnInit {
-  mission = '"Nuestra misión es inspirarte a brillar con confianza, ofreciéndote maquillaje original que realce tu belleza natural."';
+  mission = 'Inspirarte a brillar con confianza, ofreciéndote maquillaje original que realce tu belleza natural.';
+
+  brands = [
+    'Maybelline', 'e.l.f.', 'NYX', "L'Oréal", 'Rare Beauty', 'Huda Beauty',
+    'Fenty Beauty', 'Rhode', 'Milani', 'Wet n Wild', 'Kiko Milano', 'Star Face',
+    'Sheglam', 'Mixsoon', 'Anua', 'Skin 1004', 'Dr. Althea', 'Medicube', 'Purito'
+  ];
 
   constructor(private seoService: SeoService) {}
 

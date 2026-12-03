@@ -1,18 +1,25 @@
 <div class="schedule-container">
-  <!-- Status indicator -->
   <div class="store-status" [ngClass]="getStatusClass()">
-    <span class="status-dot"></span>
-    <span class="status-text">{{ getStatusText() }}</span>
-    <span class="current-time">{{ currentTime }}</span>
+    <span class="status-pill">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-text">{{ getStatusText() }}</span>
+    </span>
+    <span class="current-time">
+      <small>Hora local</small>
+      {{ currentTime }}
+    </span>
   </div>
-  
-  <div class="schedule-row" 
-       *ngFor="let s of schedule"
-       [class.today]="s.dayNum === today">
-    <div class="day-name">
-      {{ s.day }}
-      <span class="today-badge" *ngIf="s.dayNum === today">Hoy 📍</span>
-    </div>
-    <div class="hours">{{ s.open }} — {{ s.close }}</div>
-  </div>
+
+  <ul class="schedule-list">
+    <li class="schedule-row"
+        *ngFor="let s of schedule; let i = index"
+        [style.--i]="i"
+        [class.today]="s.dayNum === today">
+      <span class="day-name">
+        {{ s.day }}
+        <span class="today-badge" *ngIf="s.dayNum === today">Hoy</span>
+      </span>
+      <span class="hours">{{ s.open }} <span class="sep">–</span> {{ s.close }}</span>
+    </li>
+  </ul>
 </div>

@@ -1,10 +1,13 @@
 <div class="about-page">
   <app-brand-story></app-brand-story>
-  
+
   <section class="schedule-section">
     <div class="container">
-      <div class="section-header">
-        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="clock-icon">
+      <span class="bg-word" aria-hidden="true">Gilú</span>
+      <div class="split">
+        <header class="split-intro" appScrollAnimation [animateOnce]="true">
+          <div class="icon-tile icon-tile--dark reveal" style="--d: 0ms">
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="clock-icon">
           <!-- Background -->
           <circle cx="100" cy="100" r="96" fill="#0D0D0D"/>
 
@@ -45,17 +48,32 @@
           <circle cx="100" cy="100" r="5.5" fill="#D95F80"/>
           <circle cx="100" cy="100" r="2.5" fill="#F2BBC9"/>
         </svg>
-        <h2 class="section-title">Horarios de Atención</h2>
+          </div>
+          <span class="eyebrow eyebrow--light reveal" style="--d: 60ms">Tienda física</span>
+          <h2 class="section-title">
+            <span class="line"><span style="--d: 100ms">Horarios de</span></span>
+            <span class="line"><em style="--d: 170ms">Atención</em></span>
+          </h2>
+          <p class="section-subtitle reveal" style="--d: 240ms">Visítanos en nuestra tienda física</p>
+          <p class="address reveal" style="--d: 300ms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/>
+              <circle cx="12" cy="9.5" r="2.5"/>
+            </svg>
+            Av. Quito y Atahualpa, Otavalo – Imbabura
+          </p>
+        </header>
+        <app-schedule appScrollAnimation [animateOnce]="true" [threshold]="0.25"></app-schedule>
       </div>
-      <p class="section-subtitle">Visítanos en nuestra tienda física</p>
-      <app-schedule></app-schedule>
     </div>
   </section>
-  
+
   <section class="contact-section">
     <div class="container">
-      <div class="contact-title-wrapper">
-        <svg width="110" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg" class="badge-icon">
+      <div class="split">
+        <header class="split-intro" appScrollAnimation [animateOnce]="true">
+          <div class="contact-title-wrapper reveal" style="--d: 0ms">
+            <svg viewBox="180 40 320 270" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="badge-icon">
           <!-- Forma exterior del badge (estrella de 8 puntas redondeada) -->
           <path d="
             M340 80
@@ -132,32 +150,63 @@
           <line x1="189" y1="178" x2="202" y2="178" stroke="#B8D5D9" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
           <line x1="478" y1="178" x2="491" y2="178" stroke="#B8D5D9" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
         </svg>
-        <h2 class="section-title">Contáctanos</h2>
-      </div>
-      <div class="contact-header">
-        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="envelope-icon">
+          </div>
+          <span class="eyebrow reveal" style="--d: 60ms">Contacto</span>
+          <h2 class="section-title">
+            <span class="line"><span style="--d: 100ms">Hablemos,</span></span>
+            <span class="line"><em style="--d: 170ms">contáctanos</em></span>
+          </h2>
+          <p class="section-subtitle reveal" style="--d: 240ms">Escríbenos y te respondemos pronto</p>
+
+          <ul class="contact-list">
+            <li class="reveal" style="--d: 300ms">
+              <a href="https://wa.me/593982901603" target="_blank" rel="noopener" class="contact-item">
+                <span class="contact-item__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"/>
+                  </svg>
+                </span>
+                <span class="contact-item__text">
+                  <small>WhatsApp</small>
+                  +593 98 290 1603
+                </span>
+                <svg class="contact-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </li>
+            <li class="reveal" style="--d: 360ms">
+              <div class="contact-item">
+                <span class="contact-item__icon contact-item__icon--envelope">
+                  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="envelope-icon">
           <!-- Círculo exterior -->
-          <circle cx="100" cy="100" r="80" stroke="#e91e8c" stroke-width="4"/>
+          <circle cx="100" cy="100" r="80" stroke="#D95F80" stroke-width="4"/>
 
           <!-- Cuerpo del sobre -->
           <rect x="52" y="72" width="96" height="66" rx="5"
-                stroke="#e91e8c" stroke-width="4" stroke-linejoin="round"/>
+                stroke="#D95F80" stroke-width="4" stroke-linejoin="round"/>
 
           <!-- Solapa en V -->
           <polyline points="52,72 100,112 148,72"
-                    stroke="#e91e8c" stroke-width="4" stroke-linejoin="round"/>
+                    stroke="#D95F80" stroke-width="4" stroke-linejoin="round"/>
 
           <!-- Pliegues inferiores -->
           <line x1="52" y1="138" x2="85" y2="108"
-                stroke="#e91e8c" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                stroke="#D95F80" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
           <line x1="148" y1="138" x2="115" y2="108"
-                stroke="#e91e8c" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                stroke="#D95F80" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
         </svg>
-        <p class="section-subtitle">Escríbenos y te respondemos pronto</p>
+                </span>
+                <span class="contact-item__text">
+                  <small>Formulario</small>
+                  Te respondemos por correo
+                </span>
+              </div>
+            </li>
+          </ul>
+        </header>
+        <app-contact-form appScrollAnimation [animateOnce]="true" class="form-reveal"></app-contact-form>
       </div>
-      <app-contact-form></app-contact-form>
     </div>
   </section>
-  
+
   <app-join-banner></app-join-banner>
 </div>
