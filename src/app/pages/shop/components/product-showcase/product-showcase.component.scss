@@ -5,75 +5,51 @@
   position: relative;
   display: flex;
   align-items: center;
-  margin-bottom: 40px;
+  width: 100%;
+  margin: 0 auto 28px;
 }
 
 .showcase-card {
-  flex: none;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: 70% 30%;
-  height: 460px;
-  // border-radius: 20px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(360px, 0.82fr);
+  min-height: 420px;
+  height: clamp(420px, 38vw, 560px);
   overflow: hidden;
   background: $white;
-  border: 2px solid rgba(217, 95, 128, 0.3);
-  @include card-shadow;
-
-  @include mobile {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
 }
 
 .card-image {
-  background-size: cover;
+  min-width: 0;
+  background-color: #f8eef1;
+  background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
 
   &.fade-out {
-    opacity: 0;
-    transform: scale(1.05);
+    opacity: 0.65;
   }
 
   &.fade-in {
     opacity: 1;
-    transform: scale(1);
-  }
-
-  .category-name {
-    font-family: $font-display;
-    font-size: 48px;
-    font-weight: 600;
-    color: $white;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-
-    @include mobile {
-      font-size: 32px;
-      height: 250px;
-    }
-  }
-
-  @include mobile {
-    height: 250px;
   }
 }
 
 .card-info {
-  padding: 32px;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   background: $white;
-  
+
   h3 {
     font-family: $font-display;
-    font-size: 28px;
-    font-weight: 600;
+    font-size: clamp(23px, 2.2vw, 30px);
+    font-weight: 700;
+    line-height: 1.2;
     color: $dark;
     margin-bottom: 12px;
     display: flex;
@@ -81,43 +57,75 @@
     gap: 12px;
 
     .category-icon {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
 
       ::ng-deep svg {
-        width: 56px;
-        height: 56px;
+        width: 100%;
+        height: 100%;
       }
     }
   }
-  
+
   p {
+    max-width: 34ch;
     font-size: 14px;
-    color: lighten($dark, 40%);
+    color: #666;
     margin-bottom: 20px;
     line-height: 1.6;
   }
-  
+
   .brands {
     display: flex;
-    gap: 10px;
-    margin-bottom: 24px;
+    gap: 7px;
+    margin-bottom: 22px;
     flex-wrap: wrap;
   }
-  
+
   .brand-badge {
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    background: $dark;
+    max-width: 100%;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    background: darken($pink-primary, 16%);
     color: $white;
   }
-  
+
   .btn-view {
-    @include button-primary;
     align-self: flex-start;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: darken($pink-primary, 0%);
+    color: $white;
+    font-family: $font-primary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $pink-primary;
+      outline-offset: 3px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-view:hover {
+      background: darken($pink-primary, 20%);
+      box-shadow: 0 4px 12px rgba($pink-primary, 0.2);
+    }
   }
 }
 
@@ -125,35 +133,156 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: $white;
-  border: 1px solid $gray-300;
+  border: 1px solid rgba($dark, 0.12);
   color: $dark;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
   z-index: 10;
-  
-  &:hover {
-    background: $pink-primary;
-    border-color: $pink-primary;
-    color: $white;
-  }
-  
+
   &:active {
-    opacity: 0.6;
-    transform: translateY(-50%) scale(0.95);
+    transform: translateY(-50%) scale(0.97);
   }
-  
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 3px;
+  }
+
   &.prev {
     left: 20px;
   }
 
   &.next {
-    right: 20px;
+    left: calc(68.7% - 21px);
+    right: auto;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: darken($pink-primary, 14%);
+      border-color: darken($pink-primary, 14%);
+      color: $white;
+      box-shadow: 0 4px 12px rgba($pink-primary, 0.2);
+    }
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .nav-arrow.next {
+    left: calc(100% - 381px);
+  }
+}
+
+@media (max-width: 900px) {
+  .product-showcase {
+    width: 100%;
+    margin: 0 auto 24px;
+  }
+
+  .showcase-card {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .card-image {
+    height: clamp(280px, 58vw, 430px);
+  }
+
+  .card-info {
+    padding: 24px;
+
+    h3 {
+      font-size: 25px;
+    }
+  }
+
+  .nav-arrow {
+    top: clamp(140px, 29vw, 220px);
+    right: 16px;
+
+    &.prev {
+      left: 16px;
+    }
+
+    &.next {
+      left: auto;
+    }
+  }
+}
+
+@include mobile {
+  .product-showcase {
+    width: 100%;
+    margin: 0 auto 20px;
+  }
+
+  .card-image {
+    height: clamp(280px, 72vw, 340px);
+  }
+
+  .card-info {
+    padding: 20px;
+
+    h3 {
+      font-size: 23px;
+      gap: 10px;
+      margin-bottom: 8px;
+
+      .category-icon {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    p {
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .brands {
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      padding: 4px 8px;
+      font-size: 10px;
+    }
+
+    .btn-view {
+      width: 100%;
+    }
+  }
+
+  .nav-arrow {
+    top: clamp(140px, 36vw, 170px);
+    width: 38px;
+    height: 38px;
+
+    &.prev {
+      left: 12px;
+    }
+
+    &.next {
+      right: 12px;
+      left: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-image,
+  .nav-arrow,
+  .card-info .btn-view {
+    transition: none;
   }
 }
