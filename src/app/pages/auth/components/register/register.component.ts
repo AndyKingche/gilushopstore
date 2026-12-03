@@ -30,6 +30,16 @@ export class RegisterComponent implements OnInit {
   };
 
   confirmPassword = '';
+
+  readonly genders = [
+    { value: 'F', label: 'Femenino' },
+    { value: 'M', label: 'Masculino' },
+    { value: 'O', label: 'Otro' }
+  ];
+
+  get passwordsMatch(): boolean {
+    return !!this.confirmPassword && this.confirmPassword === this.user.userPassword;
+  }
   showPassword = false;
   showConfirmPassword = false;
   isLoading = false;

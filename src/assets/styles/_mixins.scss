@@ -171,11 +171,12 @@
   line-height: 1;
   letter-spacing: -0.04em;
 
+  // Top padding keeps accents on capitals (Ú, É) inside the mask
   .line {
     display: block;
     overflow: hidden;
-    padding: 0 0.08em 0.08em 0;
-    margin-bottom: -0.08em;
+    padding: 0.14em 0.08em 0.08em 0;
+    margin: -0.14em 0 -0.08em;
   }
 
   em {
