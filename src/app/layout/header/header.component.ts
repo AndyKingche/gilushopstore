@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID, ElementRef, ViewChild, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { FormControl } from '@angular/forms';
@@ -34,6 +34,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isBrandsDropdownOpen = false;
   isBrandsCollapsed = false; // Start collapsed
   isAuthDropdownOpen = false;
+  isScrolled = false;
+  showGreeting = false;
+  private greetingTimer?: number;
+  private readonly GREETED_KEY = 'gilu-greeted';
   navLinks = [
     { path: '/', label: 'GILÚ' },
     { path: '/shop', label: 'COMPRAR' },
@@ -50,6 +54,25 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public authService: AuthService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
+    // Greet once per session right after signing in (the name lives in the menu, not the bar)
+    effect(() => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+      if (!this.authService.isLoggedIn()) {
+        sessionStorage.removeItem(this.GREETED_KEY);
+        this.showGreeting = false;
+        return;
+      }
+      if (sessionStorage.getItem(this.GREETED_KEY)) {
+        return;
+      }
+      sessionStorage.setItem(this.GREETED_KEY, '1');
+      this.showGreeting = true;
+      window.clearTimeout(this.greetingTimer);
+      this.greetingTimer = window.setTimeout(() => (this.showGreeting = false), 3600);
+    });
+
     this.cartItemCount$ = new Observable(subscriber => {
       this.cartService.items$.subscribe(items => {
         subscriber.next(items.reduce((sum, item) => sum + item.quantity, 0));
@@ -94,6 +117,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.routerSubscription?.unsubscribe();
+    window.clearTimeout(this.greetingTimer);
+  }
+
+  get displayName(): string {
+    return this.authService.userName()?.trim() || 'Mi cuenta';
+  }
+
+  get firstName(): string {
+    return this.displayName.split(/\s+/)[0];
+  }
+
+  get initials(): string {
+    return this.displayName.charAt(0).toUpperCase() || 'G';
+  }
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const scrolled = window.scrollY > 8;
+      if (scrolled !== this.isScrolled) {
+        this.isScrolled = scrolled;
+      }
+    }
   }
 
   @HostListener('window:resize')
@@ -114,7 +160,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   checkScreenSize(): void {
-    this.isMobile = window.innerWidth < 768;
+    this.isMobile = window.innerWidth < 1200; // below this the centred logo leaves no room for the full nav
     if (!this.isMobile) {
       this.isMenuOpen = false;
     }
@@ -294,6 +340,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   toggleAuthDropdown(): void {
     this.isAuthDropdownOpen = !this.isAuthDropdownOpen;
+    this.showGreeting = false;
   }
 
   closeAuthDropdown(): void {
@@ -303,6 +350,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   login(): void {
     this.closeAuthDropdown();
     this.router.navigate(['/auth/login']);
+  }
+
+  register(): void {
+    this.closeAuthDropdown();
+    this.router.navigate(['/auth/register']);
   }
 
   logout(): void {

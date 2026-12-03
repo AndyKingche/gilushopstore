@@ -1,120 +1,159 @@
-<header class="header">
+<header class="header" [class.is-scrolled]="isScrolled">
+  <!-- 3-column grid (1fr auto 1fr): the logo stays centred whatever the sides hold -->
   <div class="header-container">
-    <!-- Mobile Menu Button -->
-    <button class="menu-toggle" (click)="toggleMenu()" [class.active]="isMenuOpen">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
 
-    <!-- Desktop Navigation -->
-    <nav class="nav-desktop" *ngIf="!isMobile">
-      <a *ngFor="let link of navLinks"
-         [routerLink]="link.path"
-         routerLinkActive="active"
-         [routerLinkActiveOptions]="{exact: link.path === '/'}">
-        {{ link.label }}
-      </a>
+    <div class="header-start">
+      <!-- Mobile Menu Button -->
+      <button type="button" class="menu-toggle" *ngIf="isMobile" (click)="toggleMenu()" [class.active]="isMenuOpen"
+        [attr.aria-expanded]="isMenuOpen" aria-label="Abrir menú">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
-      <!-- Marcas Dropdown -->
-      <div class="nav-dropdown" #dropdown (mouseenter)="isBrandsDropdownOpen = true">
-        <button class="nav-dropdown-toggle" (click)="toggleBrandsDropdown()">
-          MARCAS
-          <svg class="dropdown-arrow" [class.rotated]="isBrandsDropdownOpen" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6,9 12,15 18,9"></polyline>
-          </svg>
-        </button>
-        <div class="nav-dropdown-menu" *ngIf="isBrandsDropdownOpen">
-          <a (click)="navigateToAll()" class="dropdown-item">Todas las Marcas</a>
-          <div class="dropdown-search">
-            <input
-              type="text"
-              placeholder="Buscar marca..."
-              [(ngModel)]="brandSearchTerm"
-              (input)="filterBrands()"
-              class="brand-search-input">
+      <!-- Desktop Navigation -->
+      <nav class="nav-desktop" *ngIf="!isMobile" aria-label="Principal">
+        <a *ngFor="let link of navLinks"
+           [routerLink]="link.path"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{exact: link.path === '/'}">
+          {{ link.label }}
+        </a>
+
+        <!-- Marcas Dropdown -->
+        <div class="nav-dropdown" #dropdown (mouseenter)="isBrandsDropdownOpen = true">
+          <button type="button" class="nav-dropdown-toggle" (click)="toggleBrandsDropdown()" [attr.aria-expanded]="isBrandsDropdownOpen">
+            MARCAS
+            <svg class="dropdown-arrow" [class.rotated]="isBrandsDropdownOpen" aria-hidden="true" viewBox="0 0 24 24">
+              <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+          </button>
+          <div class="popover popover--start nav-dropdown-menu" *ngIf="isBrandsDropdownOpen">
+            <div class="dropdown-search">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input
+                type="text"
+                placeholder="Buscar marca..."
+                [(ngModel)]="brandSearchTerm"
+                (input)="filterBrands()"
+                class="brand-search-input"
+                aria-label="Buscar marca">
+            </div>
+            <div class="dropdown-list">
+              <a (click)="navigateToAll()" class="dropdown-item dropdown-item--all">Todas las marcas</a>
+              <div *ngIf="brands.length === 0" class="loading-brands">Cargando marcas...</div>
+              <a *ngFor="let brand of filteredBrands"
+                 (click)="navigateToBrand(brand)"
+                 class="dropdown-item">
+                {{ brand.brandName }}
+              </a>
+            </div>
           </div>
-          <div *ngIf="brands.length === 0" class="loading-brands">Cargando marcas...</div>
-          <a *ngFor="let brand of filteredBrands"
-             (click)="navigateToBrand(brand)"
-             class="dropdown-item">
-            {{ brand.brandName }}
-          </a>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </div>
 
     <!-- Logo -->
-    <a routerLink="/" class="logo" (click)="closeMenu()">
+    <a routerLink="/" class="logo" (click)="closeMenu()" aria-label="Gilú, ir al inicio">
       <img src="assets/image/gilu-update.png" alt="Gilú Beauty Shop" />
     </a>
 
-    <!-- Search & Cart -->
+    <!-- Search, cart, account -->
     <div class="header-actions">
       <div class="search-box" *ngIf="!isMobile">
-        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
         </svg>
         <input
           type="text"
-          placeholder="Busca tu producto favorito "
+          placeholder="Busca tu producto favorito"
+          aria-label="Buscar productos"
           [formControl]="searchControl"
           (keyup.enter)="search()" />
-        <button class="search-btn" *ngIf="searchControl.value" (mousedown)="$event.preventDefault()" (click)="search()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+        <button type="button" class="clear-btn" *ngIf="searchControl.value" (click)="clear()" aria-label="Limpiar búsqueda">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
         </button>
-        <button class="clear-btn" *ngIf="searchControl.value" (click)="clear()">✕</button>
+        <button type="button" class="search-btn" *ngIf="searchControl.value" (mousedown)="$event.preventDefault()" (click)="search()" aria-label="Buscar">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5"></path></svg>
+        </button>
       </div>
 
-      <button class="cart-btn" (click)="toggleCart()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="9" cy="21" r="1"></circle>
-          <circle cx="20" cy="21" r="1"></circle>
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      <button type="button" class="icon-btn cart-btn" (click)="toggleCart()" aria-label="Abrir carrito">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M6 7h12l-1 13H7L6 7z"></path>
+          <path d="M9 7a3 3 0 0 1 6 0"></path>
         </svg>
         <span class="cart-badge" *ngIf="(cartItemCount$ | async) as count">{{ count }}</span>
       </button>
 
-      <!-- Auth Dropdown -->
+      <!-- Account: guest icon, or an initial avatar once signed in (no name in the bar) -->
       <div class="auth-dropdown" #authDropdown>
-        <button type="button" class="auth-btn" (click)="toggleAuthDropdown()" aria-label="Cuenta" [attr.aria-expanded]="isAuthDropdownOpen">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <span class="auth-user-name" *ngIf="authService.userName() as userName">{{ userName }}</span>
-        </button>
-        <div class="auth-dropdown-menu" *ngIf="isAuthDropdownOpen" role="menu">
-          <button *ngIf="!authService.isLoggedIn()" type="button" (click)="login()" class="auth-dropdown-item" role="menuitem">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-              <polyline points="10 17 15 12 10 7"></polyline>
-              <line x1="15" y1="12" x2="3" y2="12"></line>
+        <button type="button" class="icon-btn auth-btn" [class.is-signed-in]="authService.isLoggedIn()"
+          (click)="toggleAuthDropdown()" [attr.aria-expanded]="isAuthDropdownOpen" aria-haspopup="menu"
+          [attr.aria-label]="authService.isLoggedIn() ? 'Mi cuenta, ' + displayName : 'Cuenta'">
+          <ng-container *ngIf="authService.isLoggedIn(); else guestIcon">
+            <span class="avatar" aria-hidden="true">
+              <span class="avatar__ring"></span>
+              <span class="avatar__face">{{ initials }}</span>
+              <!-- Tiny heart instead of a generic green "online" dot -->
+              <span class="avatar__heart">
+                <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"></path></svg>
+              </span>
+            </span>
+          </ng-container>
+          <ng-template #guestIcon>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path>
             </svg>
-            Iniciar Sesión
-          </button>
-          <ng-container *ngIf="authService.isLoggedIn()">
-            <button type="button" (click)="viewOrders()" class="auth-dropdown-item" role="menuitem">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="9" y1="13" x2="15" y2="13"></line>
-                <line x1="9" y1="17" x2="15" y2="17"></line>
-                <polyline points="9 9 12 12 9 15"></polyline>
-              </svg>
-              Ver tus pedidos
+          </ng-template>
+        </button>
+
+        <!-- One-time greeting after signing in; floats, so the layout never shifts -->
+        <span class="greeting" *ngIf="showGreeting && authService.isLoggedIn() && !isAuthDropdownOpen" role="status">
+          ¡Hola, {{ firstName }}! <span aria-hidden="true">♡</span>
+        </span>
+
+        <div class="popover popover--end auth-dropdown-menu" *ngIf="isAuthDropdownOpen" role="menu">
+          <ng-container *ngIf="!authService.isLoggedIn()">
+            <div class="account-head">
+              <span class="account-head__eyebrow">Tu cuenta</span>
+              <strong>Bienvenida a Gilú</strong>
+              <p>Sigue tus pedidos y compra más rápido.</p>
+            </div>
+            <button type="button" (click)="login()" class="account-cta" role="menuitem">
+              Iniciar sesión
+              <span class="account-cta__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5"></path></svg>
+              </span>
             </button>
-            <button type="button" (click)="logout()" class="auth-dropdown-item" role="menuitem">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
-              Cerrar Sesión
+            <button type="button" (click)="register()" class="account-link" role="menuitem">
+              ¿Nueva por aquí? <span>Crear cuenta</span>
+            </button>
+          </ng-container>
+
+          <ng-container *ngIf="authService.isLoggedIn()">
+            <div class="account-head account-head--user">
+              <span class="avatar avatar--lg" aria-hidden="true">
+                <span class="avatar__face">{{ initials }}</span>
+              </span>
+              <span>
+                <span class="account-head__eyebrow">Hola de nuevo</span>
+                <strong>{{ displayName }}</strong>
+              </span>
+            </div>
+            <button type="button" (click)="viewOrders()" class="auth-dropdown-item" role="menuitem">
+              <span class="auth-dropdown-item__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>
+              </span>
+              Mis pedidos
+            </button>
+            <button type="button" (click)="logout()" class="auth-dropdown-item auth-dropdown-item--quiet" role="menuitem">
+              <span class="auth-dropdown-item__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg>
+              </span>
+              Cerrar sesión
             </button>
           </ng-container>
         </div>
@@ -124,18 +163,36 @@
 
   <!-- Mobile Menu Overlay -->
   <div class="mobile-menu-overlay" #mobileMenuOverlay *ngIf="isMobile && isMenuOpen" (click)="closeMenu()"></div>
-  
+
   <!-- Mobile Menu -->
   <nav
     class="nav-mobile"
     #mobileNav
     *ngIf="isMobile"
     [class.open]="isMenuOpen"
+    aria-label="Menú"
     (pointerdown)="onMenuPointerDown($event)"
     (pointermove)="onMenuPointerMove($event)"
     (pointerup)="onMenuPointerUp($event)"
     (pointercancel)="onMenuPointerCancel($event)">
+
+    <img class="nav-mobile__logo" src="assets/image/gilu-update.png" alt="">
+
+    <div class="mobile-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input
+        type="text"
+        placeholder="Buscar productos..."
+        aria-label="Buscar productos"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch(); closeMenu()">
+      <button type="button" (click)="onSearch(); closeMenu()" aria-label="Buscar">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5"></path></svg>
+      </button>
+    </div>
+
     <a *ngFor="let link of navLinks"
+       class="mobile-link"
        [routerLink]="link.path"
        routerLinkActive="active"
        [routerLinkActiveOptions]="{exact: link.path === '/'}"
@@ -145,28 +202,27 @@
 
     <!-- Marcas Section -->
     <div class="mobile-brands-section">
-      <a class="mobile-brands-toggle" (click)="toggleBrandsCollapse()">
+      <button type="button" class="mobile-link mobile-brands-toggle" (click)="toggleBrandsCollapse()" [attr.aria-expanded]="isBrandsCollapsed">
         MARCAS
-        <svg class="collapse-arrow" [class.rotated]="!isBrandsCollapsed" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="collapse-arrow" [class.rotated]="isBrandsCollapsed" aria-hidden="true" viewBox="0 0 24 24">
           <polyline points="6,9 12,15 18,9"></polyline>
         </svg>
-      </a>
+      </button>
 
       <!-- Collapsible Content -->
       <div class="mobile-brands-content" [class.expanded]="isBrandsCollapsed">
-        <!-- Brand Search -->
         <div class="mobile-brand-search">
           <input
             type="text"
             placeholder="Buscar marca..."
+            aria-label="Buscar marca"
             [(ngModel)]="brandSearchTerm"
             (input)="filterBrands()"
             class="mobile-brand-search-input">
         </div>
 
-        <!-- Brands List -->
         <div class="mobile-brands-list">
-          <a (click)="navigateToAll()" class="mobile-brand-item">Todas las Marcas</a>
+          <a (click)="navigateToAll()" class="mobile-brand-item">Todas las marcas</a>
           <div *ngIf="brands.length === 0" class="loading-brands">Cargando marcas...</div>
           <a *ngFor="let brand of filteredBrands"
              (click)="navigateToBrand(brand)"
@@ -175,20 +231,6 @@
           </a>
         </div>
       </div>
-    </div>
-
-    <div class="mobile-search">
-      <input
-        type="text"
-        placeholder="Buscar productos..."
-        [(ngModel)]="searchQuery"
-        (keyup.enter)="onSearch(); closeMenu()">
-      <button (click)="onSearch(); closeMenu()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </button>
     </div>
   </nav>
 </header>

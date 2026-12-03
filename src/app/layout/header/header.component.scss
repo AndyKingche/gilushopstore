@@ -1,676 +1,1050 @@
 @import 'variables';
 @import 'mixins';
 
+@mixin stroke-icon($size: 20px, $width: 1.8) {
+  width: $size;
+  height: $size;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: $width;
+}
+
+// ── Bar ────────────────────────────────────────────────────────────
+
 .header {
   position: fixed;
   top: 0;
-  left: 0;
   right: 0;
+  left: 0;
   z-index: 1000;
-  background: $white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
+  border-bottom: 1px solid transparent;
+  background: rgba($white, 0.96);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
 
-.header-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-// Logo
-.logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-
-  img {
-    max-width: 80px;
-    height: auto;
+  // Frosted once the page scrolls under it
+  &.is-scrolled {
+    border-bottom-color: rgba($pink-primary, 0.1);
+    background: rgba($white, 0.82);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    box-shadow: 0 12px 32px -24px rgba($pink-primary, 0.45);
   }
 }
 
-// Navigation Desktop
+// Grid keeps the logo in the true centre: both sides get the same 1fr
+.header-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  max-width: 1280px;
+  height: 80px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.header-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  border-radius: $radius-sm;
+  @include pressable(0.96);
+
+  img {
+    width: 84px;
+    height: auto;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 4px;
+  }
+}
+
+// ── Desktop navigation ─────────────────────────────────────────────
+
 .nav-desktop {
   display: flex;
-  gap: 32px;
+  align-items: center;
+  gap: 16px;
 
-  a {
-    font-size: 14px;
-    font-weight: 600;
-    color: $dark;
-    text-decoration: none;
+  > a,
+  .nav-dropdown-toggle {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 8px 0;
-    transition: color 0.3s ease;
+    border: 0;
+    background: none;
+    color: $dark;
+    font-family: $font-primary;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 160ms ease;
 
+    // Underline grows from the left with transform, not width
     &::after {
       content: '';
       position: absolute;
-      bottom: 0;
+      right: 0;
+      bottom: 2px;
       left: 0;
-      width: 0;
       height: 2px;
+      border-radius: 2px;
       background: $pink-primary;
-      transition: width 0.3s ease;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 260ms $ease-out;
     }
 
-    &:hover,
     &.active {
       color: $pink-primary;
 
       &::after {
-        width: 100%;
+        transform: scaleX(1);
       }
     }
-  }
 
-  // Dropdown
-  .nav-dropdown {
-    position: relative;
-
-    .nav-dropdown-toggle {
-      font-size: 14px;
-      font-weight: 600;
-      color: $dark;
-      background: none;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 0;
-      min-height: 40px;
-      transition: color 0.3s ease;
-
+    @media (hover: hover) and (pointer: fine) {
       &:hover {
         color: $pink-primary;
-      }
 
-      // Better touch targets for tablets
-      @media (min-width: 768px) and (max-width: 1024px) {
-        padding: 12px 8px;
-        font-size: 15px;
-      }
-
-      .dropdown-arrow {
-        transition: transform 0.3s ease;
-
-        &.rotated {
-          transform: rotate(180deg);
+        &::after {
+          transform: scaleX(1);
         }
       }
     }
 
-    .nav-dropdown-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background: $white;
-      min-width: 220px;
-      max-height: 300px; // Increased for better usability
-      overflow-y: auto;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-      padding: 8px 0;
-      z-index: 1001;
-      border: 1px solid rgba($gray-300, 0.5);
+    &:focus-visible {
+      outline: 2px solid $pink-primary;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
 
-      // Custom scrollbar
-      &::-webkit-scrollbar {
-        width: 6px;
-      }
+  // Compact between the hamburger breakpoint (1200) and 1280
+  @media (max-width: 1279px) {
+    gap: 14px;
 
-      &::-webkit-scrollbar-track {
-        background: $gray-100;
-        border-radius: 3px;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background: $pink-primary;
-        border-radius: 3px;
-
-        &:hover {
-          background: darken($pink-primary, 10%);
-        }
-      }
-
-      .dropdown-search {
-        padding: 8px 16px 12px;
-        border-bottom: 1px solid $gray-300;
-
-        .brand-search-input {
-          width: 100%;
-          padding: 10px 12px;
-          border: 1px solid $gray-300;
-          border-radius: 6px;
-          font-size: 13px;
-          outline: none;
-          background: $gray-100;
-          transition: all 0.2s ease;
-
-          &:focus {
-            border-color: $pink-primary;
-            background: $white;
-            box-shadow: 0 0 0 2px rgba($pink-primary, 0.1);
-          }
-
-          &::placeholder {
-            color: $gray-400;
-          }
-        }
-      }
-
-      .dropdown-item {
-        display: block;
-        padding: 12px 16px; // Increased for better touch targets
-        color: $dark;
-        text-decoration: none;
-        font-size: 13px;
-        cursor: pointer;
-        min-height: 44px; // Adequate touch target for tablets
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-
-        &:hover {
-          background: $gray-100;
-          color: $pink-primary;
-          transform: translateX(2px);
-        }
-
-        &:active {
-          background: rgba($pink-primary, 0.1);
-        }
-      }
+    > a,
+    .nav-dropdown-toggle {
+      font-size: 12.5px;
     }
   }
 }
 
-// Header Actions
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.nav-dropdown {
+  position: relative;
 }
 
-// Search Box
-.search-box {
+.dropdown-arrow,
+.collapse-arrow {
+  @include stroke-icon(14px, 2.2);
+  transition: transform 220ms $ease-out;
+
+  &.rotated {
+    transform: rotate(180deg);
+  }
+}
+
+// ── Shared popover (brands + account) ──────────────────────────────
+
+.popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  z-index: 1001;
+  min-width: 248px;
+  padding: 8px;
+  border: 1px solid rgba($pink-primary, 0.12);
+  border-radius: $radius-lg;
+  background: $white;
+  box-shadow:
+    0 24px 48px -24px rgba($pink-primary, 0.45),
+    0 2px 6px rgba($dark, 0.04);
+  animation: pop-in 200ms $ease-out both;
+
+  // Invisible bridge so hover isn't lost crossing the gap
+  &::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 14px;
+  }
+
+  // Scale from the trigger's corner
+  &--start {
+    left: -12px;
+    transform-origin: top left;
+  }
+
+  &--end {
+    right: 0;
+    transform-origin: top right;
+  }
+}
+
+.nav-dropdown-menu {
+  display: grid;
+  gap: 6px;
+  width: 280px;
+}
+
+.dropdown-search {
   display: flex;
   align-items: center;
-  background: $gray-100;
-  border-radius: 25px;
-  padding: 8px 16px;
   gap: 8px;
-  
-  input {
-    border: none;
+  padding: 0 14px;
+  border: 1px solid $gray-300;
+  border-radius: $radius-pill;
+  background: $gray-100;
+  color: $gray-400;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+
+  svg {
+    @include stroke-icon(16px, 2);
+  }
+
+  &:focus-within {
+    border-color: $pink-primary;
+    background: $white;
+    box-shadow: 0 0 0 4px rgba($pink-primary, 0.1);
+    color: $pink-primary;
+  }
+
+  .brand-search-input {
+    width: 100%;
+    height: 40px;
+    border: 0;
     background: transparent;
+    color: $dark;
+    font-family: $font-primary;
     font-size: 14px;
-    width: 180px;
     outline: none;
-    
+
+    &::placeholder {
+      color: $gray-400;
+    }
+  }
+}
+
+.dropdown-list {
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba($pink-primary, 0.4) transparent;
+}
+
+.dropdown-item {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: $radius-sm;
+  color: $dark;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+
+  &--all {
+    color: $pink-primary;
+    font-weight: 800;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: rgba($pink-primary, 0.08);
+      color: $pink-primary;
+    }
+  }
+
+  &:active {
+    background: rgba($pink-primary, 0.14);
+  }
+}
+
+.loading-brands {
+  padding: 10px 12px;
+  color: $text-muted;
+  font-size: 13px;
+}
+
+// ── Actions ────────────────────────────────────────────────────────
+
+.header-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.search-box {
+  display: flex;
+  width: min(100%, 260px);
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+  padding: 0 6px 0 16px;
+  border: 1px solid transparent;
+  border-radius: $radius-pill;
+  background: $gray-100;
+  color: $gray-400;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+
+  &:focus-within {
+    border-color: $pink-primary;
+    background: $white;
+    box-shadow: 0 0 0 4px rgba($pink-primary, 0.1);
+    color: $pink-primary;
+  }
+
+  .search-icon {
+    @include stroke-icon(18px, 2);
+  }
+
+  input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: $dark;
+    font-family: $font-primary;
+    font-size: 14px;
+    outline: none;
+
     &::placeholder {
       color: lighten($dark, 50%);
     }
   }
-  
-  .search-btn {
-    color: $pink-primary;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
+}
+
+.clear-btn,
+.search-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  @include pressable(0.92);
+
+  svg {
+    @include stroke-icon(16px, 2.2);
+  }
+}
+
+.clear-btn {
+  background: transparent;
+  color: $text-muted;
+}
+
+.search-btn {
+  background: $pink-primary;
+  color: $white;
+}
+
+// Round 44px targets for cart + account
+.icon-btn {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: $dark;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms $ease-out;
+
+  > svg {
+    @include stroke-icon(22px, 1.8);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: darken($pink-primary, 10%);
+      background: rgba($pink-primary, 0.08);
+      color: $pink-primary;
     }
   }
-}
 
-// Cart Button
-.cart-btn {
-  position: relative;
-  color: $dark;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: $pink-primary;
+  &:active {
+    transform: scale(0.94);
   }
 
-  .cart-badge {
-    position: absolute;
-    top: 0;
-    right: 0;
-    background: $pink-primary;
-    color: $white;
-    font-size: 10px;
-    font-weight: 600;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 5px;
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 2px;
   }
 }
 
-// Auth Dropdown
+.cart-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  padding: 0 5px;
+  border: 2px solid $white;
+  border-radius: $radius-pill;
+  background: $pink-primary;
+  color: $white;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: badge-pop 320ms $ease-out both;
+}
+
+// ── Account ────────────────────────────────────────────────────────
+
 .auth-dropdown {
   position: relative;
+}
 
-  .auth-btn {
-    color: $dark;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    min-height: 40px;
-
+// Signed in: no hover wash behind the avatar, the ring does the work
+.auth-btn.is-signed-in {
+  @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: $pink-primary;
-      background: rgba($pink-primary, 0.05);
-    }
+      background: transparent;
 
-    .auth-user-name {
-      font-size: 13px;
-      font-weight: 600;
-      max-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      .avatar__ring {
+        transform: rotate(120deg);
+      }
     }
+  }
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  animation: avatar-in 520ms $ease-out both;
+
+  // Same pink → blush gradient as the CTAs, as a thin ring
+  &__ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, $pink-primary, $pink-light, $blue-soft, $pink-medium, $pink-primary);
+    transition: transform 600ms $ease-out;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  }
+
+  &__face {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(140deg, $pink-primary, $pink-medium);
+    color: $white;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  // "Signed in" marker: a tiny heart badge
+  &__heart {
+    position: absolute;
+    right: -6px;
+    bottom: -5px;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: $white;
+    box-shadow: 0 2px 6px rgba($pink-primary, 0.35);
+    animation: heart-pop 600ms 300ms $ease-out both;
 
     svg {
-      flex-shrink: 0;
+      width: 11px;
+      height: 11px;
+      fill: $pink-primary;
     }
   }
 
-  .auth-dropdown-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background: $white;
-    min-width: 200px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    padding: 8px 0;
-    z-index: 1001;
-    border: 1px solid rgba($gray-300, 0.5);
-    animation: fadeIn 0.2s ease;
+  &--lg {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    animation: none;
 
-    .auth-dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 12px 16px;
-      color: $dark;
-      background: transparent;
-      border: 0;
-      text-decoration: none;
-      font-size: 14px;
-      font-family: inherit;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      min-height: 44px;
-
-      &:hover {
-        background: $gray-100;
-        color: $pink-primary;
-        transform: translateX(2px);
-      }
-
-      &:active {
-        background: rgba($pink-primary, 0.1);
-      }
-
-      svg {
-        flex-shrink: 0;
-        color: inherit;
-      }
+    .avatar__face {
+      border: 3px solid $white;
+      box-shadow: 0 0 0 2px rgba($pink-primary, 0.25);
+      font-size: 19px;
     }
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+// Speech bubble under the avatar, shown once per session
+.greeting {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  padding: 10px 16px;
+  border-radius: $radius-md;
+  background: $dark;
+  color: $white;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 16px 32px -16px rgba($dark, 0.5);
+  transform-origin: top right;
+  animation:
+    bubble-in 420ms 450ms $ease-out both,
+    bubble-out 240ms 3300ms ease forwards;
 
-// Mobile Menu Toggle
-.menu-toggle {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px;
-  cursor: pointer;
-  
   span {
-    width: 24px;
-    height: 2px;
-    background: $dark;
-    transition: all 0.3s ease;
+    color: $pink-light;
   }
-  
-  &.active {
-    span:nth-child(1) {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-    span:nth-child(2) {
-      opacity: 0;
-    }
-    span:nth-child(3) {
-      transform: rotate(-45deg) translate(5px, -5px);
-    }
-  }
-  
-  @include mobile {
-    display: flex;
+
+  // Tail pointing at the avatar
+  &::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: inherit;
+    transform: rotate(45deg);
   }
 }
 
-// Mobile Menu Overlay
+.auth-dropdown-menu {
+  width: 272px;
+}
+
+.account-head {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 16px;
+  border-radius: $radius-md;
+  background:
+    radial-gradient(circle at 20% 0%, rgba($white, 0.9) 0%, rgba($white, 0) 50%),
+    linear-gradient(150deg, #fff7f8 0%, rgba($pink-light, 0.45) 70%, rgba($blue-soft, 0.5) 100%);
+
+  &__eyebrow {
+    display: block;
+    color: $pink-primary;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    overflow: hidden;
+    color: $dark;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: $text-muted;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &--user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    > span:last-child {
+      display: grid;
+      min-width: 0;
+    }
+  }
+}
+
+.auth-dropdown-item {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $dark;
+  font-family: $font-primary;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+
+  &__icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba($pink-primary, 0.08);
+    color: $pink-primary;
+
+    svg {
+      @include stroke-icon(16px, 1.9);
+    }
+  }
+
+  &--quiet {
+    color: $text-muted;
+
+    .auth-dropdown-item__icon {
+      background: $gray-100;
+      color: $text-muted;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: rgba($pink-primary, 0.06);
+      color: $pink-primary;
+    }
+  }
+
+  &:active {
+    background: rgba($pink-primary, 0.12);
+  }
+}
+
+// Guest: compact version of the shared pill CTA
+.account-cta {
+  @include pill-cta;
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+  padding: 0 5px 0 20px;
+  font-size: 14px;
+
+  .account-cta__icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 50%;
+    background: $white;
+    color: $pink-primary;
+
+    svg {
+      @include stroke-icon(16px, 2);
+      transition: transform 220ms $ease-out;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .account-cta__icon svg {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.account-link {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 0;
+  border-radius: $radius-sm;
+  background: none;
+  color: $text-muted;
+  font-family: $font-primary;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  span {
+    color: $pink-primary;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: rgba($pink-primary, 0.3);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover span {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+// ── Mobile ─────────────────────────────────────────────────────────
+
+.menu-toggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  @include pressable(0.94);
+
+  span {
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: $dark;
+    transition:
+      transform 260ms $ease-out,
+      opacity 160ms ease;
+  }
+
+  &.active {
+    span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    span:nth-child(2) { opacity: 0; }
+    span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 2px;
+  }
+}
+
 .mobile-menu-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
   z-index: 998;
-  animation: fadeIn 0.3s ease;
+  background: rgba($dark, 0.35);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: fade-in 240ms ease both;
 }
 
-// Mobile Navigation
+// Drawer: slides on `left` because the swipe-to-close JS drives `transform`
 .nav-mobile {
   position: fixed;
   top: 0;
-  left: -280px;
-  width: 280px;
-  height: 100vh;
-  background: $white;
+  left: -320px;
   z-index: 999;
-  padding: 80px 24px 24px;
   display: flex;
+  width: min(320px, 86vw);
+  height: 100dvh;
   flex-direction: column;
-  gap: 16px;
-  transition: left 0.3s ease;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+  gap: 4px;
+  padding: 24px 20px;
+  overflow-y: auto;
+  border-radius: 0 $radius-xl $radius-xl 0;
+  background:
+    radial-gradient(circle at 0% 0%, rgba($pink-light, 0.35) 0%, rgba($pink-light, 0) 45%),
+    $white;
+  box-shadow: 24px 0 48px -24px rgba($pink-primary, 0.35);
   touch-action: pan-y;
+  transition: left 380ms cubic-bezier(0.32, 0.72, 0, 1);
 
   &.open {
     left: 0;
   }
+}
 
-  a {
-    font-size: 16px;
-    font-weight: 600;
+.nav-mobile__logo {
+  width: 84px;
+  margin: 0 0 16px 4px;
+}
+
+.mobile-search {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 5px 0 16px;
+  border: 1px solid $gray-300;
+  border-radius: $radius-pill;
+  background: $white;
+  color: $gray-400;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+
+  > svg {
+    @include stroke-icon(18px, 2);
+  }
+
+  &:focus-within {
+    border-color: $pink-primary;
+    box-shadow: 0 0 0 4px rgba($pink-primary, 0.1);
+  }
+
+  input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
     color: $dark;
-    text-decoration: none;
-    padding: 12px 0;
-    border-bottom: 1px solid $gray-300;
-    transition: color 0.3s ease;
-
-    &:hover,
-    &.active {
-      color: $pink-primary;
-    }
+    font-family: $font-primary;
+    font-size: 16px; // 16px avoids iOS zoom on focus
+    outline: none;
   }
 
-  // Mobile Brands Section
-  .mobile-brands-section {
-    margin: 0;
+  button {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $pink-primary;
+    color: $white;
+    cursor: pointer;
+    @include pressable(0.92);
 
-    .mobile-brands-toggle {
-      font-size: 16px;
-      font-weight: 600;
-      color: $dark;
-      text-decoration: none;
-      padding: 12px 0;
-      border-bottom: 1px solid $gray-300;
-      transition: color 0.3s ease;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      &:hover,
-      &:active {
-        color: $pink-primary;
-      }
-
-      .collapse-arrow {
-        transition: transform 0.3s ease;
-
-        &.rotated {
-          transform: rotate(180deg);
-        }
-      }
-    }
-
-    .mobile-brands-content {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.4s ease, padding 0.4s ease;
-      background: rgba($white, 0.95);
-      margin-top: 4px;
-      border-radius: 8px;
-
-      &.expanded {
-        max-height: 500px; // Increased for better space utilization
-        padding: 12px;
-      }
-
-    .mobile-brand-search {
-      margin-bottom: 12px;
-
-      .mobile-brand-search-input {
-        width: 100%;
-        padding: 12px 16px;
-        border: 2px solid $gray-300;
-        border-radius: 8px;
-        font-size: 14px;
-        outline: none;
-        background: $white;
-        min-height: 44px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        transition: all 0.2s ease;
-
-        &:focus {
-          border-color: $pink-primary;
-          background: $white;
-          box-shadow: 0 0 0 3px rgba($pink-primary, 0.1), 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        &::placeholder {
-          color: $gray-400;
-          font-size: 14px;
-        }
-      }
-    }
-
-      .mobile-brand-search {
-        margin-bottom: 12px;
-
-        .mobile-brand-search-input {
-          width: 100%;
-          padding: 12px 16px;
-          border: 2px solid $gray-300;
-          border-radius: 8px;
-          font-size: 14px;
-          outline: none;
-          background: $white;
-          min-height: 44px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-          transition: all 0.2s ease;
-
-          &:focus {
-            border-color: $pink-primary;
-            background: $white;
-            box-shadow: 0 0 0 3px rgba($pink-primary, 0.1), 0 2px 8px rgba(0, 0, 0, 0.1);
-          }
-
-          &::placeholder {
-            color: $gray-400;
-            font-size: 14px;
-          }
-        }
-      }
-
-      .mobile-brands-list {
-        max-height: 380px; // Increased to use more available space
-        overflow-y: auto;
-
-        // Custom scrollbar
-        &::-webkit-scrollbar {
-          width: 4px;
-        }
-
-        &::-webkit-scrollbar-track {
-          background: rgba($gray-100, 0.5);
-          border-radius: 2px;
-        }
-
-        &::-webkit-scrollbar-thumb {
-          background: $pink-primary;
-          border-radius: 2px;
-
-          &:hover {
-            background: darken($pink-primary, 10%);
-          }
-        }
-
-        .mobile-brand-item {
-          display: block;
-          padding: 10px 12px;
-          color: $dark;
-          text-decoration: none;
-          font-size: 14px;
-          font-weight: 500;
-          cursor: pointer;
-          min-height: 36px;
-          display: flex;
-          align-items: center;
-          transition: all 0.2s ease;
-          border-radius: 6px;
-          margin-bottom: 2px;
-
-          &:hover,
-          &:active {
-            background-color: rgba($pink-primary, 0.08);
-            color: $pink-primary;
-            transform: translateX(4px);
-            box-shadow: 0 2px 4px rgba($pink-primary, 0.1);
-          }
-
-          &:last-child {
-            margin-bottom: 0;
-          }
-        }
-      }
-    }
-  }
-
-  .mobile-search {
-    margin-top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    
-    input {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid $gray-300;
-      border-radius: 25px;
-      font-size: 14px;
-      outline: none;
-      
-      &:focus {
-        border-color: $pink-primary;
-      }
-    }
-    
-    button {
-      background: $pink-primary;
-      color: $white;
-      border: none;
-      border-radius: 25px;
-      width: 100%;
-      height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      font-size: 14px;
-      
-      &:hover {
-        background: darken($pink-primary, 10%);
-      }
+    svg {
+      @include stroke-icon(16px, 2.2);
     }
   }
 }
 
-// Responsive
-@include mobile {
+.mobile-link {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border: 0;
+  border-radius: $radius-md;
+  background: none;
+  color: $dark;
+  font-family: $font-primary;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+
+  &.active {
+    background: rgba($pink-primary, 0.08);
+    color: $pink-primary;
+  }
+
+  &:active {
+    background: rgba($pink-primary, 0.12);
+  }
+}
+
+.mobile-brands-content {
+  display: none;
+  padding: 4px 0 8px;
+
+  &.expanded {
+    display: block;
+    animation: pop-in 220ms $ease-out both;
+  }
+}
+
+.mobile-brand-search {
+  padding: 4px 4px 8px;
+}
+
+.mobile-brand-search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid $gray-300;
+  border-radius: $radius-pill;
+  background: $gray-100;
+  color: $dark;
+  font-family: $font-primary;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+
+  &:focus {
+    border-color: $pink-primary;
+    background: $white;
+  }
+}
+
+.mobile-brands-list {
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-brand-item {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: $radius-sm;
+  color: $dark;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:active {
+    background: rgba($pink-primary, 0.1);
+    color: $pink-primary;
+  }
+
+  &:first-child {
+    color: $pink-primary;
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 480px) {
   .header-container {
-    padding: 12px 16px;
+    height: 72px;
+    gap: 8px;
+    padding: 0 12px;
   }
 
   .logo img {
-    max-width: 60px;
+    width: 68px;
   }
 
   .header-actions {
-    gap: 8px;
+    gap: 2px;
   }
 
-  .search-box {
-    display: none;
+  .auth-dropdown-menu {
+    right: -8px;
+    width: min(272px, calc(100vw - 24px));
   }
 }
 
-// Tablet improvements (768px to 1024px)
-@media (min-width: 768px) and (max-width: 1024px) {
-  .nav-dropdown {
-    .nav-dropdown-menu {
-      min-width: 240px;
+// ── Keyframes ──────────────────────────────────────────────────────
 
-      .dropdown-item {
-        padding: 14px 16px;
-        font-size: 14px;
-        min-height: 48px; // Larger touch targets for tablets
-      }
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
 
-      .dropdown-search {
-        .brand-search-input {
-          padding: 12px 14px;
-          font-size: 14px;
-          min-height: 44px;
-        }
-      }
-    }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes avatar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.92);
+  }
+}
+
+@keyframes bubble-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover,
+  .greeting,
+  .avatar,
+  .avatar__heart,
+  .cart-badge {
+    animation-name: fade-in;
+  }
+
+  .greeting {
+    animation: fade-in 200ms ease both;
+  }
+
+  .avatar__ring,
+  .menu-toggle span,
+  .nav-mobile {
+    transition: none;
   }
 }
