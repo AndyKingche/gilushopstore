@@ -144,7 +144,7 @@
 
 // Small uppercase label with a leading hairline ("— MARCAS")
 @mixin eyebrow($color: $pink-primary) {
-  display: inline-flex;
+  
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;

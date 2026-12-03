@@ -22,6 +22,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   addedToCart = false;
 
   private routeSubscription?: Subscription;
+  private addedResetTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private route: ActivatedRoute,
@@ -68,6 +69,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.routeSubscription?.unsubscribe();
+    clearTimeout(this.addedResetTimer);
   }
 
   get productImage(): string {
@@ -99,6 +101,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     this.cartService.addItem(this.product, this.quantity);
     this.addedToCart = true;
+
+    // The button shows "¡Agregado!" briefly, then returns so the user can add more
+    clearTimeout(this.addedResetTimer);
+    this.addedResetTimer = setTimeout(() => this.addedToCart = false, 2400);
   }
 
   goBackToShop(): void {
