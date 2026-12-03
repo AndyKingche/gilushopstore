@@ -1,69 +1,69 @@
 <div class="faq-page">
   <section class="faq-section">
-    <div class="faq-fullwidth">
-      <h2 class="section-title">Preguntas Frecuentes</h2>
-      <p class="section-subtitle">Resolvemos tus dudas</p>
+    <div class="container">
+      <div class="faq-grid">
+        <header class="faq-intro" appScrollAnimation [animateOnce]="true">
+          <span class="eyebrow reveal" style="--d: 0ms">Centro de ayuda</span>
+          <h2 class="faq-title">
+            <span class="line"><span style="--d: 60ms">Preguntas</span></span>
+            <span class="line"><em style="--d: 130ms">frecuentes</em></span>
+          </h2>
+          <p class="faq-subtitle reveal" style="--d: 200ms">Resolvemos tus dudas sobre pagos, envíos y cómo comprar en Gilú.</p>
 
-      <div class="faq-list">
-        <div class="faq-item">
-          <button class="faq-question" [class.active]="isActive(0)" (click)="toggleCollapse(0)">
-            <span>¿Cuáles son las FORMAS DE PAGO y ENVÍOS?</span>
-            <svg class="arrow" [class.active]="isActive(0)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
+          <a class="help-card reveal" style="--d: 260ms" href="https://wa.me/593982901603" target="_blank" rel="noopener">
+            <span class="help-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"/>
+              </svg>
+            </span>
+            <span class="help-card__text">
+              <strong>¿No encuentras tu respuesta?</strong>
+              Escríbenos por WhatsApp
+            </span>
+            <svg class="help-card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8"/>
             </svg>
-          </button>
-          <div class="faq-answer" [class.active]="isActive(0)">
-            <app-payment-shipping></app-payment-shipping>
-          </div>
-        </div>
+          </a>
+        </header>
 
-        <div class="faq-item">
-          <button class="faq-question" [class.active]="isActive(1)" (click)="toggleCollapse(1)">
-            <span>¿Qué son los PLANES ACUMULATIVOS?</span>
-            <svg class="arrow" [class.active]="isActive(1)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="faq-answer" [class.active]="isActive(1)">
-            <app-accumulative-plans></app-accumulative-plans>
-          </div>
-        </div>
+        <ul class="faq-list" appScrollAnimation [animateOnce]="true">
+          <li class="faq-item"
+              *ngFor="let faq of faqs; let i = index"
+              [class.active]="isActive(i)"
+              [style.--i]="i">
+            <h3 class="faq-heading">
+              <button type="button"
+                      class="faq-question"
+                      [id]="'faq-q-' + faq.id"
+                      [attr.aria-expanded]="isActive(i)"
+                      [attr.aria-controls]="'faq-a-' + faq.id"
+                      (click)="toggleCollapse(i)">
+                <span class="faq-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                <span class="faq-text">{{ faq.before }}<em>{{ faq.highlight }}</em>{{ faq.after }}</span>
+                <span class="faq-toggle" aria-hidden="true">
+                  <span class="bar bar--h"></span>
+                  <span class="bar bar--v"></span>
+                </span>
+              </button>
+            </h3>
 
-        <!-- <div class="faq-item">
-          <button class="faq-question" [class.active]="isActive(2)" (click)="toggleCollapse(2)">
-            <span>¿Qué son las CAJITAS EMPRENDEDORAS?</span>
-            <svg class="arrow" [class.active]="isActive(2)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="faq-answer" [class.active]="isActive(2)">
-            <app-entrepreneur-boxes></app-entrepreneur-boxes>
-          </div>
-        </div> -->
-
-        <div class="faq-item">
-          <button class="faq-question" [class.active]="isActive(3)" (click)="toggleCollapse(3)">
-            <span>¿Puedo hacer un PEDIDO ESPECÍFICO de un producto?</span>
-            <svg class="arrow" [class.active]="isActive(3)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="faq-answer" [class.active]="isActive(3)">
-            <app-specific-order></app-specific-order>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question" [class.active]="isActive(4)" (click)="toggleCollapse(4)">
-            <span>¿Puedo ARMAR MI PROPIO COMBO?</span>
-            <svg class="arrow" [class.active]="isActive(4)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="faq-answer" [class.active]="isActive(4)">
-            <app-custom-combo></app-custom-combo>
-          </div>
-        </div>
+            <div class="faq-answer"
+                 role="region"
+                 [id]="'faq-a-' + faq.id"
+                 [attr.aria-labelledby]="'faq-q-' + faq.id"
+                 [attr.inert]="isActive(i) ? null : ''">
+              <div class="faq-answer__inner">
+                <div class="faq-answer__content" [ngSwitch]="faq.id">
+                  <app-payment-shipping *ngSwitchCase="'payment'"></app-payment-shipping>
+                  <app-accumulative-plans *ngSwitchCase="'plans'"></app-accumulative-plans>
+                  <app-entrepreneur-boxes *ngSwitchCase="'boxes'"></app-entrepreneur-boxes>
+                  <app-specific-order *ngSwitchCase="'specific'"></app-specific-order>
+                  <app-custom-combo *ngSwitchCase="'combo'"></app-custom-combo>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>

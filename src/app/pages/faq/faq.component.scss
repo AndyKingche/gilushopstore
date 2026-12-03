@@ -1,105 +1,450 @@
 @import 'variables';
 @import 'mixins';
 
-.faq-page {
-  // padding-bottom: 40px;
-  padding-bottom: 0px;
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
+.faq-page {
+  padding-bottom: 0;
 }
 
 .faq-section {
-  padding: 80px 0;
-  background: $white;
+  position: relative;
+  padding: 112px 0;
+  background: linear-gradient(180deg, $white 0%, $gray-100 100%);
+  overflow: hidden;
+  isolation: isolate;
 
-  @include mobile {
-    padding: 40px 0;
+  // Soft palette glow in the corner
+  &::before {
+    content: '';
+    position: absolute;
+    width: 620px;
+    height: 620px;
+    top: -280px;
+    left: -220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($pink-light, 0.45) 0%, rgba($pink-light, 0) 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  @include tablet {
+    padding: 72px 0;
   }
 }
 
-.faq-fullwidth {
-  width: 100%;
-  max-width: 100%;
-  padding: 0 24px;
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: start;
 
-  @include mobile {
-    padding: 0 12px;
+  @include desktop {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 }
+
+// ── Intro column ────────────────────────────────────────────────────
+
+.faq-intro {
+  position: sticky;
+  top: 120px;
+
+  @include desktop {
+    position: static;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: $pink-primary;
+  margin-bottom: 16px;
+
+  &::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+}
+
+.faq-title {
+  font-family: $font-display;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: $dark;
+  margin: 0 0 20px;
+
+  .line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.08em 0.08em 0;
+    margin-bottom: -0.08em;
+  }
+
+  em {
+    font-style: italic;
+    font-weight: 700;
+    background: linear-gradient(100deg, $pink-primary 10%, $pink-medium 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.faq-subtitle {
+  font-size: 17px;
+  line-height: 1.6;
+  color: lighten($dark, 40%);
+  margin: 0 0 32px;
+  max-width: 360px;
+}
+
+.help-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 360px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: $dark;
+  color: rgba($white, 0.7);
+  text-decoration: none;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 20px 40px -20px rgba($dark, 0.6);
+  transition: transform 160ms $ease-out, box-shadow 200ms ease;
+
+  strong {
+    display: block;
+    color: $white;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: $pink-primary;
+    color: $white;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  &__arrow {
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    flex-shrink: 0;
+    color: $pink-light;
+    transition: transform 200ms $ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: 0 24px 48px -20px rgba($pink-primary, 0.7);
+
+      .help-card__arrow {
+        transform: translate(2px, -2px);
+      }
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: 3px;
+  }
+}
+
+// Intro entrance (same choreography as the About page)
+.faq-intro {
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+    transition:
+      opacity 800ms $ease-out,
+      transform 800ms $ease-out,
+      filter 800ms $ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+
+  .faq-title .line > * {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 900ms $ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+
+  &.visible {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .faq-title .line > * {
+      transform: none;
+    }
+  }
+}
+
+// ── Accordion ───────────────────────────────────────────────────────
 
 .faq-list {
-  max-width: 900px;
-  margin: 0 auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
 }
 
 .faq-item {
-  border: 1px solid $gray-300;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  overflow: hidden;
+  border-radius: 24px;
   background: $white;
-  box-shadow: $shadow-soft;
+  border: 1px solid $gray-300;
+  box-shadow: 0 1px 2px rgba($dark, 0.04);
+  transition:
+    border-color 200ms ease,
+    box-shadow 300ms ease;
+
+  // Entrance: items cascade in with tightening gaps
+  --t: calc(120ms + var(--i, 0) * 70ms - var(--i, 0) * var(--i, 0) * 6ms);
+  opacity: 0;
+  transform: translateY(20px);
+
+  .faq-list.visible & {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms $ease-out var(--t),
+      transform 700ms $ease-out var(--t),
+      border-color 200ms ease,
+      box-shadow 300ms ease;
+  }
+
+  &.active {
+    border-color: rgba($pink-primary, 0.35);
+    box-shadow: 0 24px 48px -24px rgba($pink-primary, 0.35);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(.active):hover {
+      border-color: $gray-400;
+    }
+  }
+}
+
+.faq-heading {
+  margin: 0;
+  font: inherit;
 }
 
 .faq-question {
   width: 100%;
-  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 24px 24px 28px;
   background: none;
   border: none;
+  border-radius: 24px;
   text-align: left;
   cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 18px;
-  font-weight: 600;
+  font-family: $font-display;
   color: $dark;
-  transition: all $transition-fast;
+  -webkit-tap-highlight-color: transparent;
 
-  @include mobile {
-    padding: 16px;
-    font-size: 14px;
+  &:focus-visible {
+    outline: 2px solid $pink-primary;
+    outline-offset: -2px;
   }
 
-  &:hover, &.active {
-    background: $pink-primary;
-    color: $white;
-    box-shadow: 0 4px 20px rgba(217, 95, 128, 0.3);
-    transform: translateY(-2px);
+  @include mobile {
+    gap: 14px;
+    padding: 18px 16px 18px 18px;
+  }
+}
 
-    span, .arrow {
+.faq-number {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: $gray-400;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  transition: color 200ms ease;
+
+  .active & {
+    color: $pink-primary;
+  }
+}
+
+.faq-text {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+
+  em {
+    font-style: normal;
+    color: $pink-primary;
+  }
+
+  @include mobile {
+    font-size: 16px;
+  }
+}
+
+// Plus → minus: the vertical bar rotates flat onto the horizontal one
+.faq-toggle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: $gray-100;
+  border: 1px solid $gray-300;
+  color: $dark;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 160ms $ease-out;
+
+  .bar {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 2px;
+    margin: -1px 0 0 -7px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 300ms $ease-in-out;
+  }
+
+  .bar--v {
+    transform: rotate(90deg);
+  }
+
+  .faq-question:active & {
+    transform: scale(0.92);
+  }
+
+  .active & {
+    background: $pink-primary;
+    border-color: $pink-primary;
+    color: $white;
+
+    .bar--v {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-question:hover & {
+      border-color: $pink-primary;
+      color: $pink-primary;
+    }
+
+    .active .faq-question:hover & {
       color: $white;
     }
   }
 
-  span {
-    flex: 1;
-  }
-
-  .arrow {
-    transition: transform $transition-fast, color $transition-fast;
-    margin-left: 16px;
-
-    &.active {
-      transform: rotate(180deg);
-    }
+  @include mobile {
+    width: 34px;
+    height: 34px;
   }
 }
 
+// Height animates via grid rows (0fr → 1fr): smooth, no max-height guess.
 .faq-answer {
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms $ease-out;
+
+  .active & {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 360ms $ease-in-out;
+  }
+}
+
+.faq-answer__inner {
   overflow: hidden;
-  transition: max-height $transition-normal, padding $transition-normal;
+  min-height: 0;
+}
 
-  &.active {
-    max-height: 2000px;
-    padding: 24px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.faq-answer__content {
+  padding: 0 28px 28px 69px;
+  opacity: 0;
+  transform: translateY(-6px);
+  // Closing: fade out fast, no delay
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
 
-    @include mobile {
-      padding: 16px;
-      display: block;
-    }
+  .active & {
+    opacity: 1;
+    transform: none;
+    // Opening: content settles in once the panel has started to grow
+    transition:
+      opacity 300ms $ease-out 120ms,
+      transform 300ms $ease-out 120ms;
+  }
+
+  @include tablet {
+    padding-left: 28px;
+  }
+
+  @include mobile {
+    padding: 0 18px 22px;
+  }
+}
+
+// ── Reduced motion ──────────────────────────────────────────────────
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-intro .reveal,
+  .faq-intro .faq-title .line > *,
+  .faq-item,
+  .faq-answer__content {
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .faq-answer,
+  .active .faq-answer,
+  .faq-toggle .bar {
+    transition: none !important;
   }
 }

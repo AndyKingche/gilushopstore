@@ -1,0 +1,156 @@
+// Shared building blocks for the FAQ answers.
+@import 'variables';
+
+$fa-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+@mixin faq-answer {
+  color: lighten($dark, 25%);
+  font-size: 15px;
+  line-height: 1.7;
+
+  p {
+    margin: 0 0 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: $dark;
+    }
+  }
+
+  .lead {
+    font-size: 16px;
+    color: lighten($dark, 15%);
+  }
+
+  // Numbered steps
+  .steps {
+    list-style: none;
+    margin: 20px 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    counter-reset: step;
+  }
+
+  .step {
+    counter-increment: step;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: $gray-100;
+    font-size: 14px;
+    line-height: 1.5;
+
+    &::before {
+      content: counter(step);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: $white;
+      border: 1px solid rgba($pink-primary, 0.35);
+      color: $pink-primary;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    strong {
+      display: block;
+      color: $dark;
+      font-size: 15px;
+    }
+  }
+
+  // Small pills (methods, carriers…)
+  .tags {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    li {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba($pink-light, 0.35);
+      color: darken($pink-primary, 8%);
+      font-size: 12px;
+      font-weight: 700;
+    }
+  }
+
+  // Highlight note
+  .note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba($blue-soft, 0.35);
+    color: $dark;
+    font-size: 14px;
+    line-height: 1.5;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: darken($blue-soft, 35%);
+    }
+  }
+
+  // WhatsApp call to action
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px 20px 12px 14px;
+    border-radius: 999px;
+    background: $pink-primary;
+    color: $white;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 20px -10px rgba($pink-primary, 0.8);
+    transition:
+      background-color 200ms ease,
+      transform 160ms $fa-ease-out;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    small {
+      font-weight: 600;
+      opacity: 0.8;
+      margin-left: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: darken($pink-primary, 6%);
+      }
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $pink-primary;
+      outline-offset: 3px;
+    }
+  }
+}

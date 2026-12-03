@@ -1,6 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { SeoService } from '../../core/services/seo.service';
 
+interface FaqItem {
+  id: 'payment' | 'plans' | 'boxes' | 'specific' | 'combo';
+  /** Question text; the highlighted part goes in `highlight`. */
+  before: string;
+  highlight: string;
+  after: string;
+}
+
 @Component({
   selector: 'app-faq',
   templateUrl: './faq.component.html',
@@ -8,6 +16,14 @@ import { SeoService } from '../../core/services/seo.service';
 })
 export class FaqComponent implements OnInit {
   activeIndex: number | null = null;
+
+  readonly faqs: FaqItem[] = [
+    { id: 'payment', before: '¿Cuáles son las ', highlight: 'formas de pago y envíos', after: '?' },
+    { id: 'plans', before: '¿Qué son los ', highlight: 'planes acumulativos', after: '?' },
+    // { id: 'boxes', before: '¿Qué son las ', highlight: 'cajitas emprendedoras', after: '?' },
+    { id: 'specific', before: '¿Puedo hacer un ', highlight: 'pedido específico', after: ' de un producto?' },
+    { id: 'combo', before: '¿Puedo ', highlight: 'armar mi propio combo', after: '?' },
+  ];
 
   constructor(private seoService: SeoService) {}
 
