@@ -42,6 +42,17 @@ export class PayphoneResponseComponent implements OnInit {
   errorMessage = 'No se pudo verificar el pago. Revisa la información e inténtalo de nuevo.';
   isVerifying = false;
 
+  // Burst of dots around the medallion on success (angle in deg, distance in px)
+  readonly sparkles = [
+    { angle: -80, radius: 96, delay: 520 },
+    { angle: -30, radius: 104, delay: 560 },
+    { angle: 20, radius: 92, delay: 600 },
+    { angle: 70, radius: 100, delay: 540 },
+    { angle: 130, radius: 96, delay: 580 },
+    { angle: 180, radius: 104, delay: 620 },
+    { angle: 230, radius: 92, delay: 560 }
+  ];
+
   private confirmationRequest: ConfirmationRequest | null = null;
 
   get canRetryVerification(): boolean {
@@ -111,8 +122,13 @@ export class PayphoneResponseComponent implements OnInit {
     this.router.navigate(['/shop']);
   }
 
+  // The cart is kept on rejection, so the buyer can pay again right away
   retryPurchase(): void {
-    this.router.navigate(['/shop']);
+    this.router.navigate(['/checkout']);
+  }
+
+  viewOrders(): void {
+    this.router.navigate(['/order']);
   }
 
   private verifyPayment(retry = false): void {

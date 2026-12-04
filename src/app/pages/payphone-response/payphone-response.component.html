@@ -1,20 +1,53 @@
-<div class="payment-result-page">
-  <section class="payment-result" aria-live="polite" [attr.aria-busy]="isVerifying">
-    <div class="payment-result__card">
-      <p class="payment-result__brand">Gilú Shop</p>
+<section class="result-page" [attr.data-state]="state">
+  <div class="container">
+    <div class="result-card" aria-live="polite" [attr.aria-busy]="isVerifying">
 
-      <div *ngIf="state === 'loading'" class="payment-result__state" role="status">
-        <span class="payment-result__spinner" aria-hidden="true"></span>
-        <h1>Verificando tu pago...</h1>
-        <p>Estamos consultando la confirmación de PayPhone.</p>
+      <!-- Medallion: one per state, same orb + dashed ring as the brand panel -->
+      <div class="medallion" aria-hidden="true">
+        <span class="medallion__ring"></span>
+        <span class="medallion__orb">
+          <ng-container [ngSwitch]="state">
+            <svg *ngSwitchCase="'loading'" class="medallion__icon" viewBox="0 0 24 24">
+              <rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h4" />
+            </svg>
+            <svg *ngSwitchCase="'approved'" class="medallion__icon medallion__icon--draw" viewBox="0 0 24 24">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+            <svg *ngSwitchCase="'rejected'" class="medallion__icon" viewBox="0 0 24 24">
+              <path d="M7 7l10 10M17 7 7 17" />
+            </svg>
+            <svg *ngSwitchCase="'error'" class="medallion__icon" viewBox="0 0 24 24">
+              <path d="M12 7v6M12 16.5h.01" />
+            </svg>
+          </ng-container>
+        </span>
+        <!-- Little sparkles, only on success -->
+        <ng-container *ngIf="state === 'approved'">
+          <span class="sparkle" *ngFor="let s of sparkles" [style.--a.deg]="s.angle" [style.--r.px]="s.radius"
+            [style.--d.ms]="s.delay"></span>
+        </ng-container>
       </div>
 
-      <div *ngIf="state === 'approved'" class="payment-result__state">
-        <span class="payment-result__indicator payment-result__indicator--success" aria-hidden="true"></span>
-        <h1>Pago aprobado</h1>
-        <p>PayPhone confirmó tu pago.</p>
+      <!-- Loading -->
+      <div *ngIf="state === 'loading'" class="result-body" role="status">
+        <span class="result-eyebrow">Un momento</span>
+        <h1 class="result-title">Verificando tu <em>pago</em></h1>
+        <p class="result-text">Estamos consultando la confirmación de Payphone. No cierres esta página.</p>
+        <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      </div>
 
-        <dl class="payment-result__details" *ngIf="response?.transactionId || response?.authorizationCode">
+      <!-- Approved -->
+      <div *ngIf="state === 'approved'" class="result-body">
+        <span class="result-eyebrow">Compra confirmada</span>
+        <h1 class="result-title">¡Pago <em>aprobado</em>!</h1>
+        <p class="result-text">Gracias por comprar en Gilú. Ya estamos preparando tu pedido con mucho cariño.</p>
+
+        <!-- Receipt ticket -->
+        <dl class="receipt" *ngIf="response?.transactionId || response?.authorizationCode || response?.amount">
+          <div class="receipt__total" *ngIf="response?.amount">
+            <dt>Total pagado</dt>
+            <dd>{{ response?.amount / 100 | currency:'USD' }}</dd>
+          </div>
           <div *ngIf="response?.transactionId">
             <dt>Transacción</dt>
             <dd>{{ response?.transactionId }}</dd>
@@ -23,48 +56,62 @@
             <dt>Autorización</dt>
             <dd>{{ response?.authorizationCode }}</dd>
           </div>
-          <div *ngIf="response?.amount">
-            <dt>Total</dt>
-            <dd>{{ response?.amount / 100 | currency:'USD' }}</dd>
-          </div>
         </dl>
 
-        <button type="button" class="payment-result__button" (click)="returnToStore()">
-          Volver a la tienda
-        </button>
+        <div class="result-actions">
+          <button type="button" class="pill-cta" (click)="viewOrders()">
+            Ver mis pedidos
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </button>
+          <button type="button" class="text-link" (click)="returnToStore()">Seguir comprando</button>
+        </div>
       </div>
 
-      <div *ngIf="state === 'rejected'" class="payment-result__state">
-        <span class="payment-result__indicator payment-result__indicator--failure" aria-hidden="true"></span>
-        <h1>Pago no aprobado</h1>
-        <p>El pago fue cancelado o rechazado. Vuelve a la tienda para iniciar una nueva compra.</p>
-        <button type="button" class="payment-result__button" (click)="retryPurchase()">
-          Reintentar compra
-        </button>
+      <!-- Rejected -->
+      <div *ngIf="state === 'rejected'" class="result-body">
+        <span class="result-eyebrow">Tu compra no se completó</span>
+        <h1 class="result-title">Pago no <em>aprobado</em></h1>
+        <p class="result-text">El pago fue cancelado o rechazado. Tus productos siguen en el carrito para que lo intentes otra vez.</p>
+        <div class="result-actions">
+          <button type="button" class="pill-cta" (click)="retryPurchase()">
+            Intentar de nuevo
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>
+            </span>
+          </button>
+          <button type="button" class="text-link" (click)="returnToStore()">Volver a la tienda</button>
+        </div>
       </div>
 
-      <div *ngIf="state === 'error'" class="payment-result__state">
-        <span class="payment-result__indicator payment-result__indicator--failure" aria-hidden="true"></span>
-        <h1>No pudimos verificar el pago</h1>
-        <p>{{ errorMessage }}</p>
-        <button
-          *ngIf="canRetryVerification"
-          type="button"
-          class="payment-result__button"
-          [disabled]="isVerifying"
-          (click)="retryVerification()"
-        >
-          Reintentar verificación
-        </button>
-        <button
-          *ngIf="!canRetryVerification"
-          type="button"
-          class="payment-result__button"
-          (click)="returnToStore()"
-        >
-          Volver a la tienda
-        </button>
+      <!-- Error -->
+      <div *ngIf="state === 'error'" class="result-body">
+        <span class="result-eyebrow">Algo no salió bien</span>
+        <h1 class="result-title">No pudimos <em>verificarlo</em></h1>
+        <p class="result-text">{{ errorMessage }}</p>
+        <div class="result-actions">
+          <button *ngIf="canRetryVerification" type="button" class="pill-cta" [disabled]="isVerifying"
+            (click)="retryVerification()">
+            Reintentar verificación
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>
+            </span>
+          </button>
+          <button *ngIf="!canRetryVerification" type="button" class="pill-cta" (click)="returnToStore()">
+            Volver a la tienda
+            <span class="pill-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </button>
+          <button *ngIf="canRetryVerification" type="button" class="text-link" (click)="returnToStore()">Volver a la tienda</button>
+        </div>
       </div>
+
+      <p class="result-foot">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        Pagos procesados de forma segura por Payphone
+      </p>
     </div>
-  </section>
-</div>
+  </div>
+</section>
