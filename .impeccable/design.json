@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T02:48:59.709482+00:00",
+  "title": "Design System: Gilú Shop",
+  "extensions": {
+    "colorMeta": {
+      "pink-primary": {
+        "role": "primary",
+        "displayName": "Rosa Gilú",
+        "tonalRamp": [
+          "#3d1220",
+          "#5e1c32",
+          "#86294a",
+          "#b03d63",
+          "#d95f80",
+          "#e488a1",
+          "#efb6c5",
+          "#f9e3ea"
+        ]
+      },
+      "pink-medium": {
+        "role": "secondary",
+        "displayName": "Rosa Malva",
+        "tonalRamp": [
+          "#3c1a27",
+          "#5c2a3d",
+          "#82405a",
+          "#ad6181",
+          "#d98ba7",
+          "#e4a9be",
+          "#efcad7",
+          "#f9eaf0"
+        ]
+      },
+      "pink-light": {
+        "role": "secondary",
+        "displayName": "Rubor Claro",
+        "tonalRamp": [
+          "#4a2630",
+          "#6e3a48",
+          "#975566",
+          "#c4818f",
+          "#f2bbc9",
+          "#f6cfd9",
+          "#fae2e8",
+          "#fdf3f6"
+        ]
+      },
+      "blue-soft": {
+        "role": "tertiary",
+        "displayName": "Celeste Bruma",
+        "tonalRamp": [
+          "#1d3134",
+          "#2c4a4e",
+          "#41686d",
+          "#6c9599",
+          "#b8d5d9",
+          "#cde2e5",
+          "#e1eef0",
+          "#f3f9fa"
+        ]
+      },
+      "blush-paper": {
+        "role": "neutral",
+        "displayName": "Papel Rubor"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#a6a6a6",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Gris Suave"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Blanco"
+      },
+      "gray-100": {
+        "role": "neutral",
+        "displayName": "Gris Nube"
+      },
+      "gray-300": {
+        "role": "neutral",
+        "displayName": "Gris Borde"
+      },
+      "gray-400": {
+        "role": "neutral",
+        "displayName": "Gris Pálido"
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Rojo Aviso"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Títulos de página con líneas enmascaradas y una palabra en degradado."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de tarjeta, nombres de producto y totales."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descripciones y subtítulos en Gris Suave."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Eyebrows y leyendas en mayúsculas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 40px 80px -48px rgba(217, 95, 128, 0.55)",
+        "purpose": "Paneles rubor y tarjetas protagonistas."
+      },
+      {
+        "name": "card",
+        "value": "0 24px 48px -36px rgba(217, 95, 128, 0.5)",
+        "purpose": "Tarjetas de formulario, pedidos y recibos."
+      },
+      {
+        "name": "button",
+        "value": "0 14px 30px -12px rgba(217, 95, 128, 0.75)",
+        "purpose": "Botón principal en reposo."
+      },
+      {
+        "name": "popover",
+        "value": "0 24px 48px -24px rgba(217, 95, 128, 0.45), 0 2px 6px rgba(13, 13, 13, 0.04)",
+        "purpose": "Menús desplegables del header."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entradas, respuestas al toque y popovers."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movimiento dentro de la pantalla."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Cajones laterales del menú y del carrito."
+      },
+      {
+        "name": "press",
+        "value": "transform 160ms",
+        "purpose": "Escala 0.97 al presionar."
+      },
+      {
+        "name": "reveal",
+        "value": "800ms, translateY(14px) + blur(4px) → 0",
+        "purpose": "Entrada escalonada de bloques con --d."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "480px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "layout-stack",
+        "value": "960px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "nav-full",
+        "value": "1200px"
+      },
+      {
+        "name": "wide",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La única llamada a la acción principal de cada vista: píldora rosa con disco blanco y flecha.",
+      "html": "<button class=\"ds-btn-primary\">Comprar maquillaje<span class=\"ds-btn-primary__icon\"><svg viewBox=\"0 0 24 24\"><path d=\"M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5\"/></svg></span></button>",
+      "css": ".ds-btn-primary{position:relative;display:inline-flex;min-height:56px;align-items:center;gap:14px;padding:0 7px 0 26px;border:0;border-radius:999px;background:#D95F80;color:#fff;font:700 15px Nunito,sans-serif;cursor:pointer;overflow:hidden;isolation:isolate;box-shadow:0 14px 30px -12px rgba(217,95,128,.75);transition:box-shadow 200ms ease,transform 160ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-btn-primary::before{content:'';position:absolute;inset:0;z-index:-1;background:#0D0D0D;clip-path:inset(0 100% 0 0);transition:clip-path 400ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-btn-primary__icon{display:grid;width:42px;height:42px;place-items:center;border-radius:50%;background:#fff;color:#D95F80}.ds-btn-primary__icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 220ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-btn-primary:hover{box-shadow:0 16px 32px -12px rgba(13,13,13,.45)}.ds-btn-primary:hover::before{clip-path:inset(0 0 0 0)}.ds-btn-primary:hover .ds-btn-primary__icon svg{transform:translateX(3px)}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:3px solid #D95F80;outline-offset:4px}"
+    },
+    {
+      "name": "Control redondo",
+      "kind": "button",
+      "refersTo": "button-round",
+      "description": "Botón circular de 44px para flechas de carrusel y acciones con icono.",
+      "html": "<button class=\"ds-btn-round\" aria-label=\"Siguiente\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn-round{display:grid;width:44px;height:44px;place-items:center;padding:0;border:1px solid rgba(13,13,13,.1);border-radius:50%;background:#fff;color:#0D0D0D;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-btn-round svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-btn-round:hover{border-color:#D95F80;background:#D95F80;color:#fff}.ds-btn-round:active{transform:scale(.94)}.ds-btn-round:focus-visible{outline:3px solid #D95F80;outline-offset:3px}"
+    },
+    {
+      "name": "Enlace de texto",
+      "kind": "button",
+      "description": "Acción secundaria junto al botón principal.",
+      "html": "<button class=\"ds-text-link\">Seguir comprando</button>",
+      "css": ".ds-text-link{padding:4px;border:0;background:none;color:#D95F80;font:700 15px Nunito,sans-serif;text-decoration:underline;text-decoration-color:rgba(217,95,128,.3);text-underline-offset:4px;cursor:pointer;transition:text-decoration-color 160ms ease}.ds-text-link:hover{text-decoration-color:currentColor}.ds-text-link:focus-visible{outline:2px solid #D95F80;outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Campo con etiqueta flotante",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo de 60px cuya etiqueta sube y se encoge al enfocar o escribir.",
+      "html": "<div class=\"ds-field\"><input id=\"ds-email\" type=\"email\" placeholder=\" \"><label for=\"ds-email\">Email</label></div>",
+      "css": ".ds-field{position:relative;width:320px}.ds-field input{width:100%;height:60px;padding:24px 18px 8px;border:1px solid #E0E0E0;border-radius:16px;background:#F8F8F8;color:#0D0D0D;font:16px Nunito,sans-serif;outline:none;box-sizing:border-box;transition:border-color 150ms ease,background-color 150ms ease,box-shadow 200ms ease}.ds-field label{position:absolute;top:20px;left:19px;color:#868686;font:500 15px Nunito,sans-serif;pointer-events:none;transform-origin:left top;transition:transform 200ms cubic-bezier(0.23, 1, 0.32, 1),color 150ms ease}.ds-field input:hover:not(:focus){border-color:#BDBDBD}.ds-field input:focus{border-color:#D95F80;background:#fff;box-shadow:0 0 0 4px rgba(217,95,128,.12)}.ds-field input:focus+label,.ds-field input:not(:placeholder-shown)+label{font-weight:700;transform:translateY(-11px) scale(.78)}.ds-field input:focus+label{color:#D95F80}"
+    },
+    {
+      "name": "Control segmentado",
+      "kind": "chip",
+      "refersTo": "chip-segmented",
+      "description": "Filtros y opciones excluyentes en píldora, con contador opcional.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg__opt is-active\">Todos <span>4</span></button><button class=\"ds-seg__opt\">En curso <span>2</span></button><button class=\"ds-seg__opt\">Finalizados <span>2</span></button></div>",
+      "css": ".ds-seg{display:inline-flex;gap:4px;padding:4px;border:1px solid #E0E0E0;border-radius:999px;background:#F8F8F8}.ds-seg__opt{display:inline-flex;height:40px;align-items:center;gap:8px;padding:0 8px 0 16px;border:0;border-radius:999px;background:transparent;color:#737373;font:700 14px Nunito,sans-serif;cursor:pointer;transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease,transform 160ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-seg__opt span{display:grid;min-width:24px;height:24px;place-items:center;border-radius:999px;background:rgba(13,13,13,.06);font-size:12px}.ds-seg__opt:hover:not(.is-active){color:#0D0D0D}.ds-seg__opt:active{transform:scale(.97)}.ds-seg__opt.is-active{background:#fff;color:#D95F80;box-shadow:0 6px 16px -8px rgba(217,95,128,.6)}.ds-seg__opt.is-active span{background:#D95F80;color:#fff}.ds-seg__opt:focus-visible{outline:2px solid #D95F80;outline-offset:2px}"
+    },
+    {
+      "name": "Tarjeta",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor blanco de 24px con sombra rosa difusa.",
+      "html": "<article class=\"ds-card\"><strong>GL-1042</strong><p>2 × ELF Camo Liquid Blush</p><span>$48.50</span></article>",
+      "css": ".ds-card{display:grid;gap:8px;width:320px;padding:24px;border:1px solid rgba(13,13,13,.06);border-radius:24px;background:#fff;box-shadow:0 24px 48px -36px rgba(217,95,128,.5);font-family:Nunito,sans-serif;color:#0D0D0D;transition:border-color 200ms ease,box-shadow 200ms ease}.ds-card strong{font-size:17px;font-weight:800}.ds-card p{margin:0;color:#737373;font-size:15px}.ds-card span{font-size:24px;font-weight:800;letter-spacing:-.03em}.ds-card:hover{border-color:rgba(217,95,128,.25);box-shadow:0 28px 56px -32px rgba(217,95,128,.55)}"
+    },
+    {
+      "name": "Panel rubor",
+      "kind": "custom",
+      "refersTo": "panel-blush",
+      "description": "El objeto de marca: degradado rubor con orbe y anillo punteado.",
+      "html": "<section class=\"ds-blush\"><span class=\"ds-blush__orb\"><span class=\"ds-blush__ring\"></span></span><span class=\"ds-blush__eyebrow\">Tu espacio Gilú</span><h2>Un poquito de ti, <em>y tus pedidos</em></h2></section>",
+      "css": ".ds-blush{position:relative;width:480px;padding:48px;overflow:hidden;isolation:isolate;border-radius:32px;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 45%),linear-gradient(150deg,#FFF7F8 0%,rgba(242,187,201,.5) 60%,rgba(184,213,217,.6) 100%);box-shadow:0 40px 80px -48px rgba(217,95,128,.55);font-family:Nunito,sans-serif}.ds-blush__orb{position:absolute;top:50%;right:-60px;z-index:-1;width:260px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 50%),linear-gradient(150deg,rgba(255,255,255,.7) 0%,rgba(242,187,201,.5) 100%);transform:translateY(-50%)}.ds-blush__ring{position:absolute;inset:-20px;border:1.5px dashed rgba(217,95,128,.28);border-radius:50%;animation:ds-spin 60s linear infinite}.ds-blush__eyebrow{display:block;margin-bottom:14px;color:#D95F80;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}.ds-blush h2{margin:0;color:#0D0D0D;font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em}.ds-blush em{font-weight:700;background:linear-gradient(100deg,#D95F80 10%,#D98BA7 90%);-webkit-background-clip:text;background-clip:text;color:transparent}@keyframes ds-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ds-blush__ring{animation:none}}"
+    },
+    {
+      "name": "Avatar de cuenta",
+      "kind": "nav",
+      "description": "Indicador de sesión en el header: inicial, anillo de marca y corazón.",
+      "html": "<button class=\"ds-avatar\" aria-label=\"Mi cuenta\"><span class=\"ds-avatar__ring\"></span><span class=\"ds-avatar__face\">A</span><span class=\"ds-avatar__heart\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z\"/></svg></span></button>",
+      "css": ".ds-avatar{position:relative;display:grid;width:36px;height:36px;place-items:center;padding:0;border:0;background:none;cursor:pointer;transition:transform 160ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-avatar__ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 200deg,#D95F80,#F2BBC9,#B8D5D9,#D98BA7,#D95F80);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));transition:transform 600ms cubic-bezier(0.23, 1, 0.32, 1)}.ds-avatar__face{display:grid;width:100%;height:100%;place-items:center;border-radius:50%;background:linear-gradient(140deg,#D95F80,#D98BA7);color:#fff;font:800 15px Nunito,sans-serif}.ds-avatar__heart{position:absolute;right:-6px;bottom:-5px;display:grid;width:18px;height:18px;place-items:center;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(217,95,128,.35)}.ds-avatar__heart svg{width:11px;height:11px;fill:#D95F80}.ds-avatar:hover .ds-avatar__ring{transform:rotate(120deg)}.ds-avatar:active{transform:scale(.94)}.ds-avatar:focus-visible{outline:2px solid #D95F80;outline-offset:4px;border-radius:50%}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La boutique de rubor",
+    "overview": "Gilú se siente como una boutique de belleza bien cuidada: mucho blanco para respirar, el rosa como firma y el producto siempre al frente. Las superficies importantes (héroes, resúmenes de pedido, paneles de marca) son paneles color rubor que van del blanco rosado al rosa claro y terminan en un toque celeste, con un orbe suave y un anillo punteado como objeto de marca. Todo lo demás es blanco y tranquilo, para que el maquillaje real sea lo que brilla.\n\nLos componentes son suaves y táctiles: esquinas generosas, píldoras, campos con etiqueta flotante y botones que responden al toque con una ligera escala. El movimiento es corto y decidido: entradas con desenfoque que se aclaran, títulos que suben desde una máscara y detalles de celebración que solo aparecen en momentos raros (una compra aprobada, el primer saludo tras iniciar sesión).\n\nLa promesa de la marca es vender solo maquillaje original; el diseño la acompaña mostrando el producto real con calma y cuidado.",
+    "keyCharacteristics": [
+      "Paneles color rubor con orbe y anillo punteado como objeto de marca.",
+      "Títulos enormes en Nunito 800 con una palabra destacada en degradado rosa.",
+      "Un solo botón principal en píldora con disco blanco e icono.",
+      "Esquinas muy redondeadas (12 a 32px) y píldoras en todo lo que se toca.",
+      "Movimiento con ease-out fuerte, siempre bajo 300ms en la interfaz."
+    ],
+    "rules": [
+      {
+        "name": "The Blush Panel Rule",
+        "body": "Una superficie importante por vista lleva el panel rubor (Papel Rubor → Rubor Claro → Celeste Bruma). El resto de la página se queda en blanco.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Status Rule",
+        "body": "Los estados de pedido conservan sus tonos propios: pendiente ámbar (#A66C20), en camino verde azulado (#487D80), entregado verde (#4A8054), cancelado rojo apagado (#B2554F). El rosa nunca significa un estado.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Gradient Word Rule",
+        "body": "El degradado rosa (Rosa Gilú → Rosa Malva) se aplica a una sola palabra en itálica por título y a nada más. En estados negativos (rechazo, error) esa palabra toma el tono del estado, no el degradado.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Eyebrow Rule",
+        "body": "El eyebrow es una etiqueta en mayúsculas y color de marca, sin línea decorativa delante.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pink Shadow Rule",
+        "body": "Toda sombra se tiñe con Rosa Gilú y tiene un desplazamiento negativo grande, para que se sienta como un brillo bajo el objeto y no como un borde sucio.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar un solo botón principal en píldora con disco e icono por vista; las acciones secundarias van como enlace de texto.",
+      "Do destacar una sola palabra por título con el degradado rosa en itálica.",
+      "Do animar solo transform, opacity y filter, con ease-out cubic-bezier(0.23, 1, 0.32, 1) y menos de 300ms en la interfaz.",
+      "Do escalar a 0.97 todo lo que se presiona y limitar los hovers a `(hover: hover) and (pointer: fine)`.",
+      "Do dejar en `prefers-reduced-motion` solo fundidos: sin desplazamientos, giros ni chispas.",
+      "Do mostrar los productos con `mix-blend-mode: multiply` sobre fondos claros para que se integren al panel."
+    ],
+    "donts": [
+      "Don't usar sombras grises neutras; toda sombra se tiñe de rosa.",
+      "Don't usar el rosa para comunicar estados de pedido; esos tienen sus tonos propios.",
+      "Don't poner el nombre de la persona en la barra del header.",
+      "Don't añadir una línea decorativa delante del eyebrow.",
+      "Don't usar `transition: all`, ease-in ni animaciones de más de 300ms en controles de uso frecuente."
+    ]
+  }
+}

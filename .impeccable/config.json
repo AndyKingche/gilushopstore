@@ -5,5 +5,20 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/assets/styles/_mixins.scss"
+        ],
+        "createdAt": "2026-12-04T02:47:12.211Z",
+        "reason": "user confirmed: el texto destacado con degradado rosa es parte fija del sistema (DESIGN.md, 2026-12-04)"
+      }
+    ]
   }
 }

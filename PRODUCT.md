@@ -8,7 +8,10 @@ web
 
 ## Users
 
-Personas en Ecuador que buscan y compran productos de maquillaje y belleza en línea.
+Personas en Ecuador que buscan y compran productos de maquillaje y belleza en línea. Hay dos públicos confirmados:
+
+- **Consumidoras finales:** compran maquillaje para su propio uso.
+- **Emprendedoras:** compran las cajitas emprendedoras para revender.
 
 ## Product Purpose
 
@@ -20,19 +23,22 @@ La tienda busca ofrecer productos de belleza de alta gama que sus clientes no en
 
 ## Operating Context
 
-La experiencia es una tienda web en español, utilizable también desde celulares. Las personas exploran productos por marca y categoría, buscan artículos, revisan detalles y gestionan el carrito. Pueden confirmar un pedido por WhatsApp o pagar con Payphone. La aplicación también incluye acceso a cuentas e historial de pedidos, información de envíos y una oferta de cajas para emprendedores.
+Gilú Shop tiene una tienda física en Av. Quito y Atahualpa, Otavalo – Imbabura, y hace envíos a todo Ecuador. La experiencia web está en español y se usa también desde celulares. Las personas exploran productos por marca y categoría, buscan artículos, revisan detalles y gestionan el carrito. Pueden confirmar un pedido por WhatsApp o pagar con Payphone. La aplicación también incluye acceso a cuentas e historial de pedidos, información de envíos y una oferta de cajas para emprendedores.
 
 ## Capabilities and Constraints
 
 - El catálogo y las categorías se cargan desde servicios de la aplicación.
 - Las rutas principales incluyen tienda, marcas y categorías, información de Gilú Shop, preguntas frecuentes, autenticación, pedidos y respuesta de pago.
 - Los pedidos pueden iniciarse por WhatsApp o mediante el flujo de pago Payphone.
-- No se indicaron otras restricciones de producto o tecnología que deban añadirse a este registro.
+- Pagar con Payphone exige iniciar sesión; confirmar un pedido por WhatsApp no lo exige.
+- El pago con Payphone se completa en una página de checkout propia (`/checkout`) y su resultado se muestra en `/payphone/respuesta`.
+- Los precios del catálogo ya incluyen el IVA del 15%.
 
 ## Brand Commitments
 
 - El nombre del producto es Gilú Shop.
 - La experiencia actual y sus contenidos están en español.
+- La promesa central es vender solo productos originales de marcas internacionales; ningún diseño ni texto debe ponerla en duda.
 
 ## Evidence on Hand
 
@@ -45,3 +51,4 @@ La experiencia es una tienda web en español, utilizable también desde celulare
 - Facilitar el descubrimiento de productos de belleza de alta gama que los clientes no encuentran en otras tiendas.
 - Hacer claros los pasos para revisar productos y completar o coordinar un pedido en línea.
 - Mantener en español la información que necesitan los clientes para comprar.
+- Atender a la vez a quien compra para sí y a la emprendedora que revende, sin que una ruta estorbe a la otra.
