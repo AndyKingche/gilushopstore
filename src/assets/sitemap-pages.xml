@@ -55,6 +55,18 @@
       <image:caption>Planes acumulativos, métodos de pago y envíos a todo Ecuador</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://gilu-shop.com/privacy-policy</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
+  </url>
+  <url>
+    <loc>https://gilu-shop.com/terms-services</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
+  </url>
   <!-- <url>
     <loc>https://gilu-shop.com/contact</loc>
     <lastmod>2026-04-16</lastmod>

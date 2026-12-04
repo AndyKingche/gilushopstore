@@ -141,6 +141,41 @@
     }
   }
   
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+
+    @include tablet {
+      justify-content: center;
+    }
+
+    gap: 6px 16px;
+    margin-bottom: 12px;
+
+    a {
+      color: rgba($white, 0.75);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: rgba($pink-primary, 0.6);
+      text-underline-offset: 4px;
+      transition: color 160ms ease;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: $white;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid $pink-primary;
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+    }
+  }
+
   .copyright {
     font-size: 13px;
     color: rgba($white, 0.7);

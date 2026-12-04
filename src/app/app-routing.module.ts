@@ -39,6 +39,16 @@ const routes: Routes = [
     loadChildren: () => import('./pages/payphone-response/payphone-response.module').then(m => m.PayphoneResponseModule)
   },
   {
+    path: 'privacy-policy',
+    loadChildren: () => import('./pages/legal/legal.module').then(m => m.LegalModule),
+    data: { legalDoc: 'privacy' }
+  },
+  {
+    path: 'terms-services',
+    loadChildren: () => import('./pages/legal/legal.module').then(m => m.LegalModule),
+    data: { legalDoc: 'terms' }
+  },
+  {
     path: '404',
     loadChildren: () => import('./pages/not-found/not-found.module').then(m => m.NotFoundModule)
   },

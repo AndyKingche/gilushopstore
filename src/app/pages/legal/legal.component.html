@@ -1,0 +1,144 @@
+<div class="legal-page">
+  <!-- Reading progress, pinned under the header -->
+  <div class="legal-progress" aria-hidden="true"><span #progressBar></span></div>
+
+  <!-- Blush panel: which document, its promise and the plain-language summary -->
+  <section class="legal-hero">
+    <div class="container legal-hero__inner">
+      <header class="legal-hero__copy" appScrollAnimation [animateOnce]="true">
+        <nav class="legal-switch reveal" style="--d: 0ms" aria-label="Documentos legales"
+          [class.is-terms]="doc.key === 'terms'"
+          [class.from-privacy]="switchedFrom === 'privacy'"
+          [class.from-terms]="switchedFrom === 'terms'">
+          <span class="legal-switch__thumb" aria-hidden="true"></span>
+          <a *ngFor="let item of docs"
+            class="legal-switch__link"
+            [routerLink]="item.path"
+            [state]="{ legalFrom: doc.key }"
+            [class.is-active]="item.key === doc.key"
+            [attr.aria-current]="item.key === doc.key ? 'page' : null">
+            {{ item.navLabel }}
+          </a>
+        </nav>
+
+        <h1 class="legal-title">
+          <span class="line"><span style="--d: 60ms">{{ doc.titleLead }}</span></span>
+          <span class="line"><em style="--d: 130ms">{{ doc.titleAccent }}</em></span>
+        </h1>
+        <p class="legal-lead reveal" style="--d: 200ms">{{ doc.lead }}</p>
+        <p class="legal-meta reveal" style="--d: 240ms">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+          Actualizado el {{ doc.updated }}
+        </p>
+      </header>
+
+      <aside class="legal-summary" appScrollAnimation [animateOnce]="true" [threshold]="0.1"
+        [attr.aria-label]="doc.summaryTitle">
+        <h2 class="legal-summary__title">{{ doc.summaryTitle }}</h2>
+        <ul class="legal-summary__list">
+          <li *ngFor="let point of doc.summary; let i = index" [style.--i]="i">
+            <span class="legal-summary__check" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+            </span>
+            {{ point }}
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <div class="container legal-body">
+    <!-- Index: sticky rail on desktop, folding list on phones -->
+    <aside class="legal-index">
+      <nav class="legal-index__rail" aria-label="Contenido">
+        <p class="legal-index__label">Contenido</p>
+        <ol class="legal-index__list">
+          <li *ngFor="let section of doc.sections; let i = index; trackBy: trackById">
+            <a [href]="'#' + section.id"
+              [class.is-active]="section.id === activeId"
+              [attr.aria-current]="section.id === activeId ? 'location' : null"
+              (click)="scrollTo(section.id, $event)">
+              <span class="legal-index__num">{{ sectionNumber(i) }}</span>
+              {{ section.title }}
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <details class="legal-index__fold">
+        <summary>
+          <span>
+            <span class="legal-index__fold-label">Contenido</span>
+            <span class="legal-index__fold-current">{{ sectionNumber(activeIndex) }} · {{ doc.sections[activeIndex].title }}</span>
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <ol class="legal-index__list">
+          <li *ngFor="let section of doc.sections; let i = index; trackBy: trackById">
+            <a [href]="'#' + section.id"
+              [class.is-active]="section.id === activeId"
+              (click)="scrollTo(section.id, $event)">
+              <span class="legal-index__num">{{ sectionNumber(i) }}</span>
+              {{ section.title }}
+            </a>
+          </li>
+        </ol>
+      </details>
+    </aside>
+
+    <article class="legal-article" #article>
+      <p class="legal-owner" *ngIf="owner.businessName || owner.ruc">
+        <span *ngIf="owner.businessName">{{ owner.businessName }}</span>
+        <span *ngIf="owner.ruc">RUC {{ owner.ruc }}</span>
+      </p>
+
+      <section class="legal-section" *ngFor="let section of doc.sections; let i = index; trackBy: trackById"
+        #sectionEl [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
+        <h2 class="legal-section__title" [id]="section.id + '-title'">
+          <span class="legal-section__num" aria-hidden="true">{{ sectionNumber(i) }}</span>
+          {{ section.title }}
+        </h2>
+
+        <ng-container *ngFor="let block of section.blocks">
+          <p *ngIf="block.p" class="legal-p">{{ block.p }}</p>
+
+          <ul *ngIf="block.list" class="legal-list">
+            <li *ngFor="let item of block.list">
+              <strong *ngIf="item.term">{{ item.term }}:</strong> {{ item.text }}
+            </li>
+          </ul>
+
+          <p *ngIf="block.note" class="legal-note">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+            {{ block.note }}
+          </p>
+        </ng-container>
+      </section>
+
+      <!-- Closing: how to reach us, and the sibling document -->
+      <section class="legal-contact" id="contacto" aria-labelledby="legal-contact-title">
+        <h2 class="legal-contact__title" id="legal-contact-title">¿Tienes alguna <em>duda</em>?</h2>
+        <p class="legal-contact__text">Escríbenos y te respondemos personalmente. Estamos en {{ owner.address }}.</p>
+        <div class="legal-contact__actions">
+          <a class="legal-contact__cta" [href]="'mailto:' + owner.email">
+            {{ owner.email }}
+            <span class="legal-contact__cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </a>
+          <a class="legal-contact__link" [href]="owner.whatsappUrl" target="_blank" rel="noopener noreferrer">
+            WhatsApp {{ owner.whatsapp }}
+          </a>
+        </div>
+
+        <a class="legal-next" [routerLink]="otherDoc.path" [state]="{ legalFrom: doc.key }">
+          <span class="legal-next__label">Lee también</span>
+          <span class="legal-next__title">{{ otherDoc.titleLead }} {{ otherDoc.titleAccent }}</span>
+          <span class="legal-next__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </a>
+      </section>
+    </article>
+  </div>
+</div>
