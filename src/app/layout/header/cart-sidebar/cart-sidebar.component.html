@@ -3,87 +3,120 @@
 <aside
   class="cart-sidebar"
   #cartSidebar
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cart-title"
+  [attr.aria-hidden]="!isOpen"
+  [attr.inert]="isOpen ? null : ''"
   [@slideAnimation]="isOpen ? 'open' : 'closed'"
   (pointerdown)="onDrawerPointerDown($event)"
   (pointermove)="onDrawerPointerMove($event)"
   (pointerup)="onDrawerPointerUp($event)"
   (pointercancel)="onDrawerPointerCancel($event)">
 
-  <div class="cart-header">
-    <h3>Tu Carrito</h3>
-    <button type="button" class="close-btn" aria-label="Cerrar carrito" (click)="onClose()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
-  </div>
+  <ng-container *ngIf="cartItems$ | async as items">
+    <header class="cart-header">
+      <span class="cart-grabber" aria-hidden="true"></span>
+      <div class="cart-header__text">
+        <h2 class="cart-title" id="cart-title">Tu <em>carrito</em></h2>
+        <span class="cart-count" *ngIf="items.length > 0">
+          {{ itemCount }} {{ itemCount === 1 ? 'producto' : 'productos' }}
+        </span>
+      </div>
+      <button type="button" class="close-btn" aria-label="Cerrar carrito" (click)="onClose()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </header>
 
-  <div class="cart-content" *ngIf="cartItems$ | async as items">
-    <div class="empty-cart" *ngIf="items.length === 0">
-      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="9" cy="21" r="1"></circle>
-        <circle cx="20" cy="21" r="1"></circle>
-        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-      </svg>
-      <p>Tu carrito está vacío</p>
-      <span>¡Explora nuestros productos!</span>
-    </div>
-
-    <div class="cart-items" *ngIf="items.length > 0">
-      <div class="cart-item" *ngFor="let item of items">
-        <div class="item-image"
-          [style.background-image]="item.product.image ? 'url(' + getImageUrl(item.product.image) + ')' : null">
-          <div class="placeholder-image" *ngIf="!item.product.image"></div>
-        </div>
-        <div class="item-details">
-          <h4>{{ item.product.name }}</h4>
-          <span class="item-brand">{{ item.product.brand }}</span>
-          <div class="item-bottom">
-            <span class="item-price">${{ item.product.price.toFixed(2) }}</span>
-            <div class="quantity-controls">
-              <button (click)="updateQuantity(item.product.id, item.quantity - 1)">-</button>
-              <span>{{ item.quantity }}</span>
-              <button (click)="updateQuantity(item.product.id, item.quantity + 1)">+</button>
-            </div>
-          </div>
-        </div>
-        <button class="remove-btn" (click)="removeItem(item.product.id)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+    <div class="cart-content">
+      <!-- Empty: invite back to the shop -->
+      <div class="empty-cart" *ngIf="items.length === 0">
+        <span class="empty-cart__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+        </span>
+        <p class="empty-cart__title">Tu carrito está vacío</p>
+        <p class="empty-cart__text">¡Explora nuestros productos!</p>
+        <button type="button" class="empty-cart__cta" (click)="goToShop()">
+          Ver la tienda
+          <span class="empty-cart__cta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
         </button>
       </div>
+
+      <ul class="cart-items" *ngIf="items.length > 0">
+        <li class="cart-item" *ngFor="let item of items; let i = index; trackBy: trackByProduct" [style.--i]="i">
+          <div class="item-image">
+            <img *ngIf="item.product.image; else noPhoto"
+              [src]="getImageUrl(item.product.image)"
+              [alt]="displayName(item.product.name)"
+              loading="lazy" decoding="async">
+            <ng-template #noPhoto>
+              <svg class="item-image__placeholder" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+            </ng-template>
+          </div>
+
+          <div class="item-details">
+            <span class="item-brand">{{ item.product.brand }}</span>
+            <h3 class="item-name">{{ displayName(item.product.name) }}</h3>
+            <span class="item-unit" *ngIf="item.quantity > 1">${{ item.product.price.toFixed(2) }} c/u</span>
+
+            <div class="item-bottom">
+              <div class="quantity-controls" role="group" [attr.aria-label]="'Cantidad de ' + displayName(item.product.name)">
+                <button type="button"
+                  (click)="updateQuantity(item.product.id, item.quantity - 1)"
+                  [attr.aria-label]="item.quantity === 1 ? 'Quitar del carrito' : 'Restar uno'">
+                  <!-- At 1, minus removes the item: show a bin so that's clear -->
+                  <svg *ngIf="item.quantity === 1" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                  <svg *ngIf="item.quantity > 1" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+                </button>
+                <span class="quantity-value" aria-live="polite">{{ item.quantity }}</span>
+                <button type="button"
+                  (click)="updateQuantity(item.product.id, item.quantity + 1)"
+                  aria-label="Sumar uno">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+              </div>
+
+              <span class="item-price">${{ (item.product.price * item.quantity).toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <button type="button" class="remove-btn" (click)="removeItem(item.product.id)"
+            [attr.aria-label]="'Quitar ' + displayName(item.product.name) + ' del carrito'">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </li>
+      </ul>
     </div>
 
-  </div>
+    <footer class="cart-footer" *ngIf="items.length > 0">
+      <div class="cart-total">
+        <span class="cart-total__label">Total</span>
+        <span class="total-amount">${{ total.toFixed(2) }}</span>
+      </div>
+      <p class="cart-note">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+        Los precios ya incluyen IVA.
+      </p>
 
-  <div class="cart-footer" *ngIf="cartItems$ | async as items">
-    <div class="cart-total" *ngIf="items.length > 0">
-      <span>Total</span>
-      <span class="total-amount">${{ total.toFixed(2) }}</span>
-    </div>
+      <div class="cart-actions">
+        <button type="button" class="btn-pay" (click)="vistaPago()">
+          Pagar con Tarjeta
+          <span class="btn-pay__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </button>
 
-    <div class="cart-actions" *ngIf="items.length > 0">
-      <button class="btn-checkout" (click)="checkout()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path
-            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
-          </path>
-        </svg>
-        Confirmar pedido por WhatsApp
-      </button>
-      <button type="button" class="btn-clear" (click)="clearCart()">Vaciar carrito</button>
-      <button type="button" class="btn-checkout" (click)="vistaPago()">
-        Pagar con Payphone
-      </button>
-    </div>
+        <button type="button" class="btn-whatsapp" (click)="checkout()">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+          Confirmar pedido por WhatsApp
+        </button>
 
-  </div>
+        <button type="button" class="btn-clear" (click)="clearCart()">Vaciar carrito</button>
+      </div>
+    </footer>
+  </ng-container>
 </aside>
-

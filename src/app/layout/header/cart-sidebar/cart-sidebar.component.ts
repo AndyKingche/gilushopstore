@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, Inject, PLATFORM_ID, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, Inject, PLATFORM_ID, ElementRef, ViewChild, HostListener } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Router } from '@angular/router';
@@ -15,8 +15,9 @@ import { environment } from 'src/environments/environment';
     trigger('slideAnimation', [
       state('closed', style({ transform: 'translateX(100%)' })),
       state('open', style({ transform: 'translateX(0)' })),
-      transition('closed => open', [animate('300ms ease-out')]),
-      transition('open => closed', [animate('300ms ease-in')])
+      // Drawer curve in, quicker ease-out away
+      transition('closed => open', [animate('420ms cubic-bezier(0.32, 0.72, 0, 1)')]),
+      transition('open => closed', [animate('260ms cubic-bezier(0.23, 1, 0.32, 1)')])
     ]),
     trigger('fadeAnimation', [
       state('closed', style({ opacity: 0 })),
@@ -56,6 +57,7 @@ export class CartSidebarComponent implements OnInit, OnChanges {
   @Output() close = new EventEmitter<void>();
   cartItems$: Observable<CartItem[]>;
   total = 0;
+  itemCount = 0;
   isLoggedIn = false;
   userName = '';
 
@@ -71,6 +73,7 @@ export class CartSidebarComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.cartService.items$.subscribe(items => {
       this.total = items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+      this.itemCount = items.reduce((count, item) => count + item.quantity, 0);
     });
   }
 
@@ -216,5 +219,43 @@ export class CartSidebarComponent implements OnInit, OnChanges {
 
   getImageUrl(path: string): string {
     return `${environment.imageUrl}/${path}`;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isOpen) {
+      this.onClose();
+    }
+  }
+
+  goToShop(): void {
+    this.onClose();
+    this.router.navigate(['/shop']);
+  }
+
+  trackByProduct(_index: number, item: CartItem): string {
+    return item.product.id;
+  }
+
+  private static readonly LOWER_WORDS = new Set(['de', 'del', 'en', 'y', 'e', 'o', 'u', 'a', 'al', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'sin']);
+
+  /** ALL-CAPS catalog names shown in title case; mixed case is left as is. */
+  displayName(text: string | null | undefined): string {
+    if (!text) {
+      return '';
+    }
+    const letters = text.replace(/\bx\d+\b/gi, '').replace(/[^\p{L}]/gu, '');
+    if (letters.length <= 3 || letters !== letters.toUpperCase()) {
+      return text;
+    }
+    return text
+      .toLowerCase()
+      .split(' ')
+      .map((word, index) => {
+        if (/^x\d+$/.test(word)) return word;
+        if (index > 0 && CartSidebarComponent.LOWER_WORDS.has(word)) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      })
+      .join(' ');
   }
 }
