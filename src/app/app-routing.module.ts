@@ -31,6 +31,10 @@ const routes: Routes = [
     loadChildren: () => import('./pages/order/order.module').then(m => m.OrderModule)
   },
   {
+    path: 'checkout',
+    loadChildren: () => import('./pages/checkout/checkout.module').then(m => m.CheckoutModule)
+  },
+  {
     path: 'payphone/respuesta',
     loadChildren: () => import('./pages/payphone-response/payphone-response.module').then(m => m.PayphoneResponseModule)
   },

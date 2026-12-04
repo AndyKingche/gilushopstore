@@ -1,0 +1,189 @@
+<section class="checkout-page">
+  <div class="container">
+
+    <header class="checkout-head">
+      <a routerLink="/shop" class="back-link reveal" style="--d: 0ms">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 12h-14m5.5-5.5L5.5 12l5.5 5.5" /></svg>
+        Seguir comprando
+      </a>
+
+      <!-- Where the buyer is in the purchase -->
+      <ol class="steps reveal" style="--d: 40ms" aria-label="Pasos de la compra">
+        <li class="steps__item is-done">
+          <span class="steps__dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg>
+          </span>
+          Carrito
+        </li>
+        <li class="steps__item is-current" aria-current="step">
+          <span class="steps__dot" aria-hidden="true">2</span>
+          Tus datos
+        </li>
+        <li class="steps__item">
+          <span class="steps__dot" aria-hidden="true">3</span>
+          Pago
+        </li>
+      </ol>
+
+      <span class="checkout-eyebrow reveal" style="--d: 80ms">Finalizar compra</span>
+      <h1 class="checkout-title">
+        <span class="line"><span style="--d: 120ms">Ya casi es <em>tuyo</em></span></span>
+      </h1>
+    </header>
+
+    <ng-container *ngIf="cartItems$ | async as items">
+
+      <!-- Empty cart -->
+      <div class="empty-state reveal" style="--d: 220ms" *ngIf="items.length === 0">
+        <span class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+        </span>
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega tus favoritos y vuelve aquí para completar la compra.</p>
+        <a routerLink="/shop" class="pill-cta">
+          Ir a la tienda
+          <span class="pill-cta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="checkout-layout" *ngIf="items.length > 0">
+
+        <!-- ── Form ── -->
+        <form id="checkout-form" class="checkout-form reveal" style="--d: 220ms" [formGroup]="checkoutForm"
+          (ngSubmit)="ejecutarCajitaPagos()" novalidate>
+
+          <fieldset class="form-card">
+            <legend class="form-card__title">
+              <span class="form-card__num" aria-hidden="true">1</span>
+              Tus datos
+            </legend>
+
+            <div class="field" [class.has-error]="showError('nameOrder')">
+              <input id="checkout-name" type="text" formControlName="nameOrder" autocomplete="name" placeholder=" "
+                [attr.aria-invalid]="showError('nameOrder')" aria-describedby="err-name">
+              <label for="checkout-name">Nombre completo</label>
+            </div>
+            <span id="err-name" class="field-error" *ngIf="showError('nameOrder')">{{ errors.nameOrder }}</span>
+
+            <div class="form-row">
+              <div>
+                <div class="field" [class.has-error]="showError('identificationOrder')">
+                  <input id="checkout-identification" type="text" formControlName="identificationOrder"
+                    inputmode="numeric" autocomplete="off" maxlength="13" placeholder=" "
+                    [attr.aria-invalid]="showError('identificationOrder')" aria-describedby="err-id">
+                  <label for="checkout-identification">Cédula o RUC</label>
+                </div>
+                <span id="err-id" class="field-error" *ngIf="showError('identificationOrder')">{{ errors.identificationOrder }}</span>
+              </div>
+
+              <div>
+                <div class="field" [class.has-error]="showError('cellphoneOrder')">
+                  <input id="checkout-phone" type="tel" formControlName="cellphoneOrder" inputmode="tel"
+                    autocomplete="tel" maxlength="13" placeholder=" "
+                    [attr.aria-invalid]="showError('cellphoneOrder')" aria-describedby="err-phone">
+                  <label for="checkout-phone">Celular</label>
+                </div>
+                <span id="err-phone" class="field-error" *ngIf="showError('cellphoneOrder')">{{ errors.cellphoneOrder }}</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-card">
+            <legend class="form-card__title">
+              <span class="form-card__num" aria-hidden="true">2</span>
+              Entrega
+            </legend>
+
+            <div class="form-row">
+              <div>
+                <div class="field" [class.has-error]="showError('provinceOrder')">
+                  <input id="checkout-province" type="text" formControlName="provinceOrder"
+                    autocomplete="address-level1" placeholder=" "
+                    [attr.aria-invalid]="showError('provinceOrder')" aria-describedby="err-province">
+                  <label for="checkout-province">Provincia</label>
+                </div>
+                <span id="err-province" class="field-error" *ngIf="showError('provinceOrder')">{{ errors.provinceOrder }}</span>
+              </div>
+
+              <div>
+                <div class="field" [class.has-error]="showError('cityOrder')">
+                  <input id="checkout-city" type="text" formControlName="cityOrder" autocomplete="address-level2"
+                    placeholder=" " [attr.aria-invalid]="showError('cityOrder')" aria-describedby="err-city">
+                  <label for="checkout-city">Ciudad</label>
+                </div>
+                <span id="err-city" class="field-error" *ngIf="showError('cityOrder')">{{ errors.cityOrder }}</span>
+              </div>
+            </div>
+
+            <div class="field field--textarea" [class.has-error]="showError('addressReference')">
+              <textarea id="checkout-address" formControlName="addressReference" autocomplete="street-address" rows="3"
+                placeholder=" " [attr.aria-invalid]="showError('addressReference')" aria-describedby="err-address"></textarea>
+              <label for="checkout-address">Dirección y referencia</label>
+            </div>
+            <span id="err-address" class="field-error" *ngIf="showError('addressReference')">{{ errors.addressReference }}</span>
+            <p class="field-hint">Ej.: Av. Amazonas N34 y Atahualpa, edificio rosado, junto a la farmacia.</p>
+          </fieldset>
+        </form>
+
+        <!-- ── Order summary (sticky on desktop) ── -->
+        <aside class="summary reveal" style="--d: 300ms" aria-labelledby="summary-title">
+          <div class="summary__head">
+            <h2 id="summary-title">Tu pedido</h2>
+            <span class="summary__count">{{ itemCount }} {{ itemCount === 1 ? 'producto' : 'productos' }}</span>
+          </div>
+
+          <ul class="summary__items">
+            <li class="summary-item" *ngFor="let item of items">
+              <span class="summary-item__image">
+                <img *ngIf="item.product.image" [src]="getImageUrl(item.product.image)" [alt]="item.product.name" loading="lazy">
+                <span class="summary-item__qty" aria-label="Cantidad">{{ item.quantity }}</span>
+              </span>
+              <span class="summary-item__info">
+                <strong>{{ item.product.name }}</strong>
+                <small>{{ item.product.brand }}</small>
+              </span>
+              <span class="summary-item__price">${{ (item.product.price * item.quantity).toFixed(2) }}</span>
+            </li>
+          </ul>
+
+          <dl class="summary__totals">
+            <div>
+              <dt>IVA incluido (15%)</dt>
+              <dd>${{ taxIncluded.toFixed(2) }}</dd>
+            </div>
+            <div class="summary__total">
+              <dt>Total</dt>
+              <dd>${{ total.toFixed(2) }}</dd>
+            </div>
+          </dl>
+
+          <div class="payment-error" *ngIf="paymentError" role="alert">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v4.5M12 16h.01" /></svg>
+            {{ paymentError }}
+          </div>
+
+          <button type="submit" form="checkout-form" class="pill-cta pay-btn" [class.is-loading]="isPreparingPayment"
+            [disabled]="isPreparingPayment">
+            <span>{{ isPreparingPayment ? 'Preparando pago…' : 'Pagar con Payphone' }}</span>
+            <span class="pill-cta__icon" aria-hidden="true">
+              <span class="spinner" *ngIf="isPreparingPayment"></span>
+              <svg *ngIf="!isPreparingPayment" viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </button>
+
+          <p class="summary__secure">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            Pago seguro con tarjeta a través de Payphone
+          </p>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</section>
+
+<app-modal>
+  <h2>Pago con Payphone</h2>
+  <div id="pp-button"></div>
+</app-modal>
