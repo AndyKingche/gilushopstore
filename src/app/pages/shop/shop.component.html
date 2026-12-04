@@ -1,30 +1,53 @@
 <div class="shop-page">
-  <app-product-showcase (categorySelect)="onCategorySelect($event)"></app-product-showcase>
   <app-banner-marquee></app-banner-marquee>
+
+  <!-- Blush panel: title that follows the current view + category rail -->
+  <section class="shop-hero">
+    <div class="container">
+      <header class="shop-heading" appScrollAnimation [animateOnce]="true">
+        <ng-container [ngSwitch]="headingMode">
+          <h1 class="shop-heading__title" *ngSwitchCase="'brand'">
+            <span class="line"><em style="--d: 60ms">{{ brandNombre }}</em></span>
+          </h1>
+          <h1 class="shop-heading__title" *ngSwitchCase="'search'">
+            <span class="line"><span style="--d: 60ms">Resultados para</span></span>
+            <span class="line"><em style="--d: 130ms">“{{ searchTerm }}”</em></span>
+          </h1>
+          <h1 class="shop-heading__title" *ngSwitchCase="'category'">
+            <span class="line"><em style="--d: 60ms">{{ activeCategoryLabel }}</em></span>
+          </h1>
+          <h1 class="shop-heading__title" *ngSwitchDefault>
+            <span class="line"><span style="--d: 60ms">Todos los</span></span>
+            <span class="line"><em style="--d: 130ms">productos</em></span>
+          </h1>
+        </ng-container>
+
+        <p class="shop-heading__note reveal" style="--d: 200ms">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+          Maquillaje 100% original. Los precios ya incluyen IVA.
+        </p>
+      </header>
+
+      <app-product-showcase
+        [activeName]="activeCategoryName"
+        (categorySelect)="onCategorySelect($event)">
+      </app-product-showcase>
+    </div>
+  </section>
+
   <div class="container products-section">
-
-    <header class="shop-heading" appScrollAnimation [animateOnce]="true">
-      <span class="shop-heading__eyebrow reveal" style="--d: 0ms">{{ brandNombre && !isSearching ? 'Marca' : 'Tienda' }}</span>
-      <h1 class="shop-heading__title" *ngIf="brandNombre && !isSearching; else allTitle">
-        <span class="line"><em style="--d: 60ms">{{ brandNombre }}</em></span>
-      </h1>
-      <ng-template #allTitle>
-        <h1 class="shop-heading__title">
-          <span class="line"><span style="--d: 60ms">Todos los</span></span>
-          <span class="line"><em style="--d: 130ms">productos</em></span>
-        </h1>
-      </ng-template>
-    </header>
-
-    <app-search-filter
-      [categories]="categories"
-      [selectedCategoryIds]="selectedCategoryIds"
-      [brandId]="brandId"
-      (filterChange)="onSearchQueryChange($event)"
-      (categoryChange)="onCategoryChange($event)"
-      (searchChange)="onSearchChange($event)"
-      (isTyping)="onIsTyping($event)">
-    </app-search-filter>
+    <!-- Toolbar stays reachable while scrolling the grid -->
+    <div class="shop-toolbar">
+      <app-search-filter
+        [categories]="categories"
+        [selectedCategoryIds]="selectedCategoryIds"
+        [brandId]="brandId"
+        (filterChange)="onSearchQueryChange($event)"
+        (categoryChange)="onCategoryChange($event)"
+        (searchChange)="onSearchChange($event)"
+        (isTyping)="onIsTyping($event)">
+      </app-search-filter>
+    </div>
 
     <app-badge-buttons
       *ngIf="brandId && !isSearching"
@@ -33,9 +56,9 @@
       [selectedCategory]="selectedCategory"
       (categoryChange)="onBadgeCategoryChange($event)">
     </app-badge-buttons>
-    
+
     <app-product-grid [category]="selectedCategory" [searchTerm]="searchTerm" [brandId]="brandId"></app-product-grid>
   </div>
-  
+
   <app-join-banner></app-join-banner>
 </div>

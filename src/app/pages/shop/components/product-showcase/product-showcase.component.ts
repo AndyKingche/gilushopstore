@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 interface CategoryShowcase {
@@ -18,12 +18,14 @@ interface CategoryShowcase {
 export class ProductShowcaseComponent {
       @ViewChild('showcaseSlider') showcaseSlider!: ElementRef;
       @Output() categorySelect = new EventEmitter<string>();
+      /** Name of the category currently filtering the grid (null = all products). */
+      @Input() activeName: string | null = null;
 
       constructor(private sanitizer: DomSanitizer) { }
 
       categories: CategoryShowcase[] = [
             {
-                  id: 'BASES',
+                  id: 'BASE',
                   name: 'Bases',
                   description: 'Cobertura perfecta para todo tipo de piel. Desde ligeras hasta alta cobertura.',
                   brands: ['Maybelline', 'e.l.f', 'NYX', 'Loreal', 'Milani'],
@@ -445,6 +447,31 @@ export class ProductShowcaseComponent {
             if (productsSection) {
                   productsSection.scrollIntoView({ behavior: 'smooth' });
             }
+      }
+
+      /** True when the grid is filtered by this showcase category. */
+      isActive(category: CategoryShowcase): boolean {
+            if (!this.activeName) {
+                  return false;
+            }
+            // The API names some categories like the showcase id (GLOSS, BASES…)
+            const active = this.activeName.toLowerCase();
+            return active === category.name.toLowerCase() || active === category.id.toLowerCase();
+      }
+
+      /**
+       * Pexels serves originals of up to 6720×4480 px; the tiles are ~170 px
+       * wide. Ask its CDN for a 2× sized, compressed crop instead.
+       */
+      railImage(url: string): string {
+            if (!url.includes('images.pexels.com') || url.includes('?')) {
+                  return url;
+            }
+            return `${url}?auto=compress&cs=tinysrgb&fit=crop&w=420&h=640`;
+      }
+
+      trackById(index: number, category: CategoryShowcase): string {
+            return category.id;
       }
 
       get currentCategory(): CategoryShowcase {

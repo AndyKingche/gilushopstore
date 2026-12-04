@@ -683,6 +683,42 @@ export class ProductGridComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  /** Placeholder cards shown during the first load. */
+  readonly skeletonCards = Array.from({ length: 8 });
+
+  private static readonly LOWER_WORDS = new Set(['de', 'del', 'en', 'y', 'e', 'o', 'u', 'a', 'al', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'sin']);
+
+  /**
+   * Catalog names often arrive in ALL CAPS. Shown as title case (small
+   * Spanish words stay lowercase); mixed-case names are left untouched.
+   */
+  displayName(text: string | null | undefined): string {
+    if (!text || !this.isAllCaps(text)) {
+      return text || '';
+    }
+    return text
+      .toLowerCase()
+      .split(' ')
+      .map((word, index) => index > 0 && ProductGridComponent.LOWER_WORDS.has(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+
+  /** ALL-CAPS descriptions shown in sentence case. */
+  displaySentence(text: string | null | undefined): string {
+    if (!text || !this.isAllCaps(text)) {
+      return text || '';
+    }
+    const lower = text.toLowerCase();
+    return lower.replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (match, lead, letter) => lead + letter.toUpperCase());
+  }
+
+  private isAllCaps(text: string): boolean {
+    const letters = text.replace(/[^\p{L}]/gu, '');
+    return letters.length > 3 && letters === letters.toUpperCase();
+  }
+
   getImageUrl(path: string): string {
     return `${environment.imageUrl}/${path}`;
   }

@@ -1,1 +1,263 @@
 @import 'shop-grid';
+
+// ════════════════════════════════════════════════════════════════════
+// Shop-only refinements on top of the shared grid (Box Gilú keeps the
+// shared look). Cards drop their outer frame: the blush photo panel is
+// the card, the text sits beneath it like a boutique shelf label.
+// ════════════════════════════════════════════════════════════════════
+
+// The grid scrolls in beneath the fixed header + sticky toolbar
+.products-section {
+  scroll-margin-top: 180px;
+}
+
+// Skeletons replace the top "Cargando..." strip on first load
+.loading-indicator {
+  display: none;
+}
+
+.results-bar {
+  margin: 0 0 16px;
+  color: $text-muted;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: $dark;
+    font-weight: 800;
+  }
+}
+
+.product-grid {
+  gap: clamp(14px, 2vw, 28px) clamp(12px, 1.6vw, 20px);
+}
+
+.product-card {
+  // A hairline pink frame holds the photo panel and its label together
+  padding: 8px 8px 12px;
+  border: 1px solid rgba($pink-primary, 0.14);
+  border-radius: $radius-lg + 6px;
+  background: $white;
+  box-shadow: none;
+
+  // Scroll entrance: short travel, quick, a light left→right cascade
+  transform: translateY(12px);
+  transition:
+    opacity 450ms $ease-out calc(var(--col, 0) * 40ms),
+    transform 450ms $ease-out calc(var(--col, 0) * 40ms),
+    border-color 200ms ease,
+    box-shadow 300ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &.visible:hover {
+      border-color: rgba($pink-primary, 0.4);
+      box-shadow: 0 28px 50px -34px rgba($pink-primary, 0.6);
+      transform: none;
+      transition:
+        opacity 450ms $ease-out,
+        transform 450ms $ease-out,
+        border-color 200ms ease,
+        box-shadow 300ms ease;
+
+      .card-name a {
+        color: $pink-primary;
+      }
+    }
+  }
+}
+
+.card-media {
+  aspect-ratio: 1;
+  border-radius: $radius-lg;
+  background:
+    radial-gradient(70% 70% at 50% 45%, $white 0%, rgba($white, 0) 72%),
+    linear-gradient(160deg, #fbf1f3 0%, #f6eef1 55%, rgba($blue-soft, 0.35) 100%);
+  transition: box-shadow 300ms ease;
+  // Keep each card's blend + zoom repaint inside its own box while scrolling
+  contain: paint;
+}
+
+.card-image {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  background-origin: content-box;
+  padding: 14%;
+}
+
+.card-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba($pink-primary, 0.45);
+
+  svg {
+    width: 34%;
+    max-width: 72px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  span {
+    color: rgba($dark, 0.38);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+}
+
+.brand-badge {
+  top: 12px;
+  left: 12px;
+  box-shadow: none;
+}
+
+.out-badge {
+  top: 12px;
+  right: 12px;
+}
+
+.card-body {
+  padding: 14px 8px 0;
+}
+
+.card-category {
+  margin-bottom: 4px;
+  color: $text-muted;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.card-name {
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 1.3;
+
+  a {
+    transition: color 160ms ease;
+  }
+}
+
+.card-desc {
+  font-size: 13px;
+}
+
+.card-footer {
+  padding-top: 14px;
+}
+
+.card-price {
+  font-size: 21px;
+}
+
+// ── Skeletons ──────────────────────────────────────────────────────
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-card__media,
+.skeleton-card__line {
+  display: block;
+  border-radius: $radius-sm;
+  background: linear-gradient(100deg, #fbf1f3 30%, #fff7f8 50%, #fbf1f3 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card__media {
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: $radius-lg;
+}
+
+.skeleton-card__line {
+  width: 85%;
+  height: 14px;
+
+  &--short {
+    width: 40%;
+    height: 11px;
+  }
+
+  &--price {
+    width: 30%;
+    height: 20px;
+    margin-top: 6px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@include tablet {
+  .product-card {
+    padding: 6px 6px 10px;
+    border-radius: 22px;
+  }
+
+  .card-media {
+    border-radius: 16px;
+  }
+
+  .card-image {
+    height: auto;
+    margin: 0;
+  }
+
+  .card-body {
+    padding: 10px 6px 0;
+  }
+
+  .card-category {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .card-name {
+    font-size: 14px;
+  }
+
+  .card-desc {
+    display: none;
+  }
+
+  .brand-badge,
+  .out-badge {
+    top: 8px;
+    font-size: 9px;
+  }
+
+  .brand-badge {
+    left: 8px;
+  }
+
+  .out-badge {
+    right: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card__media,
+  .skeleton-card__line {
+    animation: none;
+  }
+}

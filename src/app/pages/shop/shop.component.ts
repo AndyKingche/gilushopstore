@@ -333,6 +333,38 @@ export class ShopComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Which title the heading shows: brand, search results, category or everything. */
+  get headingMode(): 'brand' | 'search' | 'category' | 'all' {
+    if (this.brandNombre && this.brandId && !this.isSearching) {
+      return 'brand';
+    }
+    if (this.searchTerm && this.searchTerm.trim() !== '') {
+      return 'search';
+    }
+    if (this.activeCategoryName) {
+      return 'category';
+    }
+    return 'all';
+  }
+
+  /** Display name of the category filtering the grid, if any. */
+  get activeCategoryName(): string | null {
+    if (this.selectedCategory === null) {
+      return null;
+    }
+    const category = this.categories.find(c => c.id === this.selectedCategory);
+    return category?.categoryName || null;
+  }
+
+  /** Category name for the heading: ALL-CAPS API names shown in title case. */
+  get activeCategoryLabel(): string | null {
+    const name = this.activeCategoryName;
+    if (!name || name !== name.toUpperCase()) {
+      return name;
+    }
+    return name.toLowerCase().replace(/(^|[\s\/+-]+)(\p{L})/gu, (match, lead, letter) => lead + letter.toUpperCase());
+  }
+
   onSearchQueryChange(event: { query: string; category: string }): void {
     this.searchQuery = event.query;
   }

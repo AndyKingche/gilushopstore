@@ -5,269 +5,309 @@
   display: block;
 }
 
-.showcase {
-  position: relative;
-  padding: 28px 0 40px;
-  overflow: clip;
-  isolation: isolate;
+.rail {
+  // Desktop: the rail breaks out of the container (up to 1600px wide)
+  margin-inline: calc(50% - min(50vw - 24px, 800px));
+}
 
-  // Same ambient glow language as the home hero
+.rail__list {
+  display: grid;
+  // "Todo" is a narrower lead-in; the photo tiles get the room
+  grid-template-columns: minmax(0, 0.72fr) repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  // Lifted cards must not be clipped by the hero edge
+  overflow: visible;
+}
+
+.rail__item {
+  min-width: 0;
+  animation: rail-in 500ms $ease-out both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.rail__tile {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: clamp(240px, 22vw, 340px);
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  border: 0;
+  border-radius: $radius-lg;
+  background: $gray-100;
+  color: $white;
+  font-family: $font-primary;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transform-origin: center bottom;
+  transition:
+    transform 320ms $ease-out,
+    box-shadow 320ms $ease-out;
+
+  // Scrim keeps the name readable on any photo
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba($dark, 0) 40%, rgba($dark, 0.62) 100%);
+    transition: opacity 400ms ease;
+  }
+
+  // Active ring drawn inside so it never gets clipped by the scroller
   &::before {
     content: '';
     position: absolute;
-    top: -260px;
-    right: -180px;
-    z-index: -1;
-    width: 620px;
-    height: 620px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba($pink-light, 0.45) 0%, rgba($pink-light, 0) 70%);
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px $pink-primary;
+    opacity: 0;
+    transition: opacity 200ms ease;
     pointer-events: none;
   }
+
+  &.is-active {
+    box-shadow: 0 20px 40px -24px rgba($pink-primary, 0.8);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 160ms;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $pink-primary;
+    outline-offset: 3px;
+  }
 }
 
-.showcase__card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 72px);
-  animation: showcase-rise 900ms $ease-out both;
-}
-
-// ── Media ──────────────────────────────────────────────────────────
-
-.showcase__media {
+.rail__item {
   position: relative;
-  aspect-ratio: 16 / 11;
-  border-radius: $radius-xl;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 25%, rgba($white, 0.9) 0%, rgba($white, 0) 45%),
-    linear-gradient(150deg, #fff7f8 0%, rgba($pink-light, 0.55) 55%, rgba($blue-soft, 0.6) 100%);
-  box-shadow: 0 40px 80px -48px rgba($pink-primary, 0.55);
 }
 
-.showcase__image {
+.rail__image {
   position: absolute;
   inset: 0;
+  z-index: -2;
+  background-color: #fbf1f3;
   background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  // Settle in: slower and softer than the exit
-  transition:
-    opacity 420ms $ease-out,
-    transform 520ms $ease-out,
-    filter 420ms $ease-out;
-
-  .is-switching & {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateX(calc(var(--dir, 1) * -24px)) scale(0.98);
-    transition:
-      opacity 200ms ease,
-      transform 200ms ease,
-      filter 200ms ease;
-  }
+  background-size: cover;
+  transition: transform 320ms $ease-out;
 }
 
-.showcase__arrow {
-  @include round-control(46px);
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  margin-top: -23px;
-  border-color: rgba($white, 0.7);
-  background: rgba($white, 0.8);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 20px -10px rgba($dark, 0.35);
-
-  &--prev {
-    left: 16px;
-  }
-
-  &--next {
-    right: 16px;
-  }
-}
-
-// ── Info ───────────────────────────────────────────────────────────
-
-.showcase__info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.showcase__eyebrow {
-  @include eyebrow;
-}
-
-.showcase__title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 16px;
-  color: $dark;
-  font-family: $font-display;
-  font-size: clamp(34px, 4vw, 52px);
+.rail__name {
+  display: block;
+  font-size: clamp(16px, 1.3vw, 19px);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
-.showcase__icon {
+.rail__meta {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  color: rgba($white, 0.78);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: grid;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  padding: 10px;
-  border-radius: $radius-md;
-  background: $white;
-  box-shadow: 0 10px 24px -14px rgba($pink-primary, 0.6);
-
-  ::ng-deep svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.showcase__desc {
-  max-width: 38ch;
-  margin: 0 0 22px;
-  color: $text-muted;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.showcase__brands {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 30px;
-  padding: 0;
-  list-style: none;
-}
-
-.showcase__brand {
-  padding: 7px 14px;
-  border: 1px solid rgba($dark, 0.1);
-  border-radius: $radius-pill;
-  background: $white;
-  color: $dark;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-// Text swaps with a short blur so the two states read as one change
-.showcase__swap {
+  border-radius: 50%;
+  background: $pink-primary;
+  color: $white;
+  opacity: 0;
+  transform: scale(0.6);
   transition:
-    opacity 360ms $ease-out,
-    filter 360ms $ease-out,
-    transform 360ms $ease-out;
+    opacity 200ms $ease-out,
+    transform 240ms $ease-out;
 
-  .is-switching & {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(6px);
-    transition:
-      opacity 180ms ease,
-      filter 180ms ease,
-      transform 180ms ease;
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.6;
+  }
+
+  .is-active & {
+    opacity: 1;
+    transform: none;
   }
 }
 
-.showcase__cta {
-  @include pill-cta;
+// "Todo" tile: brand panel instead of a photo
+.rail__tile--all {
+  justify-content: flex-end;
+  background:
+    radial-gradient(circle at 30% 20%, rgba($white, 0.95) 0%, rgba($white, 0) 55%),
+    linear-gradient(150deg, #fff7f8 0%, $pink-light 60%, rgba($blue-soft, 0.8) 100%);
+  color: $dark;
+
+  &::after {
+    display: none;
+  }
+
+  .rail__meta {
+    color: $text-muted;
+  }
 }
 
-// ── Responsive ─────────────────────────────────────────────────────
+.rail__all-icon {
+  display: grid;
+  margin-bottom: auto;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: $radius-sm;
+  background: $white;
+  color: $pink-primary;
+  box-shadow: 0 10px 22px -14px rgba($pink-primary, 0.8);
 
-@media (max-width: 900px) {
-  .showcase {
-    padding: 20px 0 32px;
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  // Lean in: the whole card rises toward the viewer, above its
+  // neighbours; the photo adds a little extra depth inside
+  .rail__item:hover {
+    z-index: 1;
   }
 
-  .showcase__card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+  .rail__tile:hover {
+    box-shadow: 0 34px 60px -30px rgba($pink-primary, 0.75);
+    transform: translateY(-8px) scale(1.08);
+
+    &:active {
+      transform: translateY(-4px) scale(1.04);
+    }
   }
 
-  .showcase__media {
-    aspect-ratio: 4 / 3;
-    border-radius: $radius-lg;
+  .rail__tile:hover .rail__image {
+    transform: scale(1.06);
+  }
+
+  .rail__tile:hover::after {
+    opacity: 0.8;
+  }
+}
+
+// ── Responsive: scroll-snap rail ───────────────────────────────────
+
+@media (max-width: 1100px) {
+  .rail {
+    --rail-bleed: 20px;
+    margin-inline: calc(var(--rail-bleed) * -1);
+  }
+
+  .rail__tile {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .rail__list {
+    display: flex;
+    gap: 10px;
+    padding: 18px var(--rail-bleed) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--rail-bleed);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .rail__item {
+    flex: 0 0 168px;
+    scroll-snap-align: start;
   }
 }
 
 @media (max-width: 600px) {
-  .showcase__media {
-    aspect-ratio: 1;
+  .rail {
+    --rail-bleed: 16px;
   }
 
-  .showcase__arrow {
-    width: 40px;
-    height: 40px;
-    margin-top: -20px;
-
-    &--prev {
-      left: 10px;
-    }
-
-    &--next {
-      right: 10px;
-    }
+  .rail__item {
+    flex-basis: 136px;
   }
 
-  .showcase__title {
-    font-size: clamp(30px, 9vw, 38px);
+  .rail__tile {
+    padding: 12px;
+    border-radius: 20px;
   }
 
-  .showcase__icon {
-    width: 46px;
-    height: 46px;
-    padding: 8px;
-    border-radius: $radius-sm;
+  .rail__name {
+    font-size: 14px;
   }
 
-  .showcase__desc {
-    font-size: 15px;
+  .rail__meta {
+    font-size: 10px;
   }
 
-  .showcase__brands {
-    margin-bottom: 24px;
-  }
-
-  .showcase__brand {
-    padding: 6px 12px;
-    font-size: 12px;
-  }
-
-  .showcase__cta {
-    width: 100%;
-    justify-content: space-between;
+  .rail__all-icon {
+    width: 38px;
+    height: 38px;
   }
 }
 
-@keyframes showcase-rise {
+@keyframes rail-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .showcase__card {
-    animation: none;
+  .rail__item {
+    animation-name: rail-fade;
   }
 
-  .showcase__image,
-  .showcase__swap,
-  .is-switching .showcase__image,
-  .is-switching .showcase__swap {
-    transform: none;
-    filter: none;
+  .rail__image,
+  .rail__check {
+    transition: none;
+  }
+
+  .rail__tile,
+  .rail__tile:hover,
+  .rail__tile:hover .rail__image {
+    transform: none !important;
+  }
+}
+
+@keyframes rail-fade {
+  from {
+    opacity: 0;
   }
 }
