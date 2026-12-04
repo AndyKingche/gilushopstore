@@ -116,7 +116,7 @@ export class ProductsService {
    * Get all catalog brands
    */
   getAllCatalogBrands(): Observable<CatalogBrandDTO[]> {
-    return this.http.get<CatalogBrandDTO[]>(`${this.brandApiUrl}`+'/get-brands');
+    return this.http.get<CatalogBrandDTO[]>(`${this.brandApiUrl}`);
   }
 
   /**
