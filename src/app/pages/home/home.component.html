@@ -1,19 +1,20 @@
 <div class="home-page">
+  <!-- ═══ Hero: copy left, product showcase right, store promise below ═══ -->
   <section class="home-hero">
     <div class="container home-hero__inner">
       <div class="home-hero__copy">
-        <h1>
+        <h1 class="home-hero__title">
           <span class="line"><span style="--d: 80ms">Tu tienda de</span></span>
-          <span class="line"><span style="--d: 150ms">maquillaje favorita</span></span>
-          <span class="line"><em class="home-hero__title-accent" style="--d: 220ms">Gilú</em></span>
+          <span class="line"><span style="--d: 150ms">maquillaje</span></span>
+          <span class="line"><em style="--d: 220ms">favorita</em></span>
         </h1>
         <p class="home-hero__lead">
           Descubre maquillaje, skincare y tus marcas favoritas en un solo lugar. Encuentra Maybelline, e.l.f., Rare Beauty y mucho más.
         </p>
         <div class="home-hero__actions">
-          <a class="btn-primary home-hero__button" routerLink="/shop">
+          <a class="home-hero__button" routerLink="/shop">
             Comprar maquillaje
-            <span class="home-hero__button-icon" aria-hidden="true">
+            <span class="home-hero__button__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
                 <path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" />
               </svg>
@@ -21,6 +22,7 @@
           </a>
           <a class="home-hero__secondary" href="#brands">Ver marcas</a>
         </div>
+
       </div>
 
       <div
@@ -54,9 +56,15 @@
             decoding="async">
         </div>
 
-        <div class="home-hero__carousel-controls">
-          <div class="home-hero__carousel-meta">
-            
+        <!-- Caption card: product name, position, autoplay progress and arrows -->
+        <div class="showcase-caption">
+          <div class="showcase-caption__text">
+            <span class="showcase-caption__count" aria-hidden="true">
+              <b>{{ pad(carouselIndex + 1) }}</b> / {{ pad(carouselProducts.length) }}
+            </span>
+            <span class="showcase-caption__name" [@productLabel]="activeCarouselProduct.src">
+              {{ activeCarouselProduct.alt }}
+            </span>
           </div>
 
           <div class="home-hero__carousel-buttons" role="group" aria-label="Controles del carrusel">
@@ -79,6 +87,11 @@
               </svg>
             </button>
           </div>
+
+          <!-- Restarts on every slide; hidden while the carousel is held -->
+          <span class="showcase-caption__progress" aria-hidden="true">
+            <i *ngFor="let key of [progressKey]" [class.is-running]="isAutoplayRunning"></i>
+          </span>
         </div>
 
         <span
@@ -88,62 +101,83 @@
           {{ activeCarouselProduct.alt }}, imagen {{ carouselIndex + 1 }} de {{ carouselProducts.length }}
         </span>
       </div>
-    </div>
-  </section>
 
-  <section class="perks-section">
-    <div class="container">
-      <ul class="perks" appScrollAnimation [animateOnce]="true" [threshold]="0.3" aria-label="Por qué comprar en Gilú">
-        <li class="perk" style="--d: 0ms">
-          <span class="perk__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-          </span>
-          <span class="perk__text">
-            <strong>100% originales</strong>
-            Marcas reconocidas internacionalmente
-          </span>
+      <!-- Store promise: one quiet line instead of three cards -->
+      <ul class="promise" aria-label="Por qué comprar en Gilú">
+        <li class="promise__item">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span><strong>100% originales</strong> Marcas reconocidas internacionalmente</span>
         </li>
-        <li class="perk" style="--d: 70ms">
-          <span class="perk__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M16 3H1v13h15V3zM16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </span>
-          <span class="perk__text">
-            <strong>Envíos a todo Ecuador</strong>
-            A agencia o a domicilio
-          </span>
+        <li class="promise__item">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>
+          <span><strong>Envíos a todo Ecuador</strong> A agencia o a domicilio</span>
         </li>
-        <li class="perk" style="--d: 130ms">
-          <span class="perk__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-          </span>
-          <span class="perk__text">
-            <strong>Paga como prefieras</strong>
-            Tarjeta, efectivo o transferencia
-          </span>
+        <li class="promise__item">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>
+          <span><strong>Paga como prefieras</strong> Tarjeta, efectivo o transferencia</span>
         </li>
       </ul>
     </div>
   </section>
 
+  <!-- ═══ Brands ═══ -->
   <section class="brands-section" id="brands">
     <div class="container">
       <div class="section-heading" appScrollAnimation [animateOnce]="true">
-        <div>
-          
-          <h2>
-            <span class="line"><span style="--d: 60ms">Tus marcas</span></span>
-            <span class="line"><em style="--d: 130ms">favoritas</em></span>
-          </h2>
-        </div>
-        <div class="section-heading__side reveal" style="--d: 200ms">
-          <p>Elige una marca para ver sus productos en Gilú Shop.</p>
-          <a class="text-link" routerLink="/shop">
-            Ver toda la tienda
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
-          </a>
-        </div>
+        <h2>
+          <span class="line"><span style="--d: 60ms">Tus marcas</span></span>
+          <span class="line"><em style="--d: 130ms">favoritas</em></span>
+        </h2>
+        <p class="section-heading__side reveal" style="--d: 200ms">
+          Elige una marca para ver sus productos en Gilú Shop.
+        </p>
       </div>
       <app-brand-showcase appScrollAnimation [animateOnce]="true" [threshold]="0.15"></app-brand-showcase>
+    </div>
+  </section>
+
+  <!-- ═══ Second audience: cajitas emprendedoras ═══ -->
+  <section class="venture-section">
+    <div class="container">
+      <div class="venture" appScrollAnimation [animateOnce]="true" [threshold]="0.25">
+        <div class="venture__copy">
+          <h2 class="venture__title">
+            <span class="line"><span style="--d: 60ms">Tu cajita para</span></span>
+            <span class="line"><em style="--d: 130ms">emprender</em></span>
+          </h2>
+          <p class="venture__lead reveal" style="--d: 200ms">
+            Una selección de maquillaje original de las mejores marcas, lista para que empieces tu propio negocio.
+          </p>
+          <ul class="venture__points reveal" style="--d: 260ms">
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+              Pensada para emprender
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 9.5 4-1.1 7-5.1 7-9.5V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              Productos 100% originales
+            </li>
+          </ul>
+          <a class="venture__cta reveal" style="--d: 320ms" routerLink="/box-gilu">
+            Ver cajitas emprendedoras
+            <span class="venture__cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5" /></svg>
+            </span>
+          </a>
+        </div>
+
+        <!-- A small fan of real product cut-outs, like an open cajita -->
+        <div class="venture__art" aria-hidden="true">
+          <span class="venture__disc"></span>
+          <img
+            *ngFor="let item of ventureProducts; let i = index"
+            class="venture__item"
+            [style.--i]="i"
+            [src]="item"
+            alt=""
+            loading="lazy">
+        </div>
+      </div>
     </div>
   </section>
 

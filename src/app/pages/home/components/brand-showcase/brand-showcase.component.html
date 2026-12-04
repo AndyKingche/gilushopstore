@@ -2,11 +2,11 @@
   <a
     class="brand-card"
     *ngFor="let brand of brands; let i = index"
+    [class.brand-card--feature]="i === 0"
     [style.--i]="i"
     [routerLink]="['/shop/collections', brand.slug]"
     [attr.aria-label]="'Ver productos de ' + brand.name">
     <span class="brand-card__image">
-      <span class="brand-card__index" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
       <img [src]="brand.image" [alt]="brand.alt" loading="lazy">
     </span>
     <span class="brand-card__details">
@@ -19,6 +19,17 @@
           <path d="M7 17 17 7M9 7h8v8" />
         </svg>
       </span>
+    </span>
+  </a>
+
+  <!-- Closing tile: the rest of the catalog -->
+  <a class="brand-card brand-card--all" [style.--i]="brands.length" routerLink="/shop">
+    <span class="brand-card__all-title">Ver toda la <em>tienda</em></span>
+    <span class="brand-card__all-text">Maybelline, e.l.f., Rare Beauty y muchas marcas más.</span>
+    <span class="brand-card__arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M7 17 17 7M9 7h8v8" />
+      </svg>
     </span>
   </a>
 </div>

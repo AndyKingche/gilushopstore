@@ -124,7 +124,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       alt: 'Elf Cosmetics - corrector líquido'
     },
     {
-      src: 'assets/carousel/nyxblush.png',
+      src: 'assets/carousel/maybellineteddy.png',
       alt: 'Nyx Cosmetics - blush compacto'
     },
     {
@@ -221,6 +221,13 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   ];
 
+  /** Product cut-outs for the cajitas emprendedoras band. */
+  readonly ventureProducts: string[] = [
+    'assets/carousel/maybellineteddy.png',
+    'assets/carousel/matteink.png',
+    'assets/carousel/elftint.png'
+  ];
+
   carouselIndex = 0;
   prefersReducedMotion = false;
   /** Autoplay rests while the pointer or keyboard focus is on the carousel. */
@@ -282,6 +289,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get activeCarouselProduct(): CarouselProduct {
     return this.carouselProducts[this.carouselIndex];
+  }
+
+  /** Re-creates the progress bar on every slide and every hold/release. */
+  get progressKey(): string {
+    return `${this.carouselIndex}-${this.isCarouselHeld}`;
+  }
+
+  get isAutoplayRunning(): boolean {
+    return this.carouselTimer !== undefined;
+  }
+
+  pad(value: number): string {
+    return value.toString().padStart(2, '0');
   }
 
   onCarouselPointerDown(event: PointerEvent): void {
