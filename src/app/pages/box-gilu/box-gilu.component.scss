@@ -1,92 +1,151 @@
-// Cards, pagination and states come from the same partial as /shop
+// Loading overlay, empty state, badges, cart button and pagination come
+// from the same partial as /shop; the box list itself is drawn here.
 @import 'shop-grid';
 
-// ── Intro (same choreography as Home / Nosotros / FAQ / Tienda) ──────
-
-.box-hero {
-  position: relative;
-  padding: clamp(40px, 6vw, 80px) 0 clamp(32px, 4vw, 48px);
-  overflow: clip;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -260px;
-    right: -180px;
-    z-index: -1;
-    width: 620px;
-    height: 620px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba($pink-light, 0.45) 0%, rgba($pink-light, 0) 70%);
-    pointer-events: none;
+.box-page {
+  ::selection {
+    background: rgba($pink-light, 0.8);
+    color: $dark;
   }
 }
 
-.box-hero__intro {
-  max-width: 720px;
-  margin-bottom: clamp(28px, 4vw, 44px);
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(16px);
-    filter: blur(4px);
-    transition:
-      opacity 800ms $ease-out,
-      transform 800ms $ease-out,
-      filter 800ms $ease-out;
+// Shared entrance: masked title lines + short fades, no blur
+@mixin box-reveal {
+  .line > * {
+    display: inline-block;
+    transform: translateY(110%);
+    transition: transform 600ms $ease-out;
     transition-delay: var(--d, 0ms);
   }
 
-  .box-hero__title .line > * {
-    display: inline-block;
-    transform: translateY(105%);
-    transition: transform 900ms $ease-out;
+  .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 500ms $ease-out,
+      transform 500ms $ease-out;
     transition-delay: var(--d, 0ms);
   }
 
   &.visible {
+    .line > *,
     .reveal {
       opacity: 1;
-      transform: none;
-      filter: none;
-    }
-
-    .box-hero__title .line > * {
       transform: none;
     }
   }
 }
 
-.box-hero__eyebrow {
-  @include eyebrow;
+// ── Blush panel ────────────────────────────────────────────────────
+
+.box-hero {
+  position: relative;
+  padding: clamp(40px, 6vw, 80px) 0 clamp(28px, 3vw, 40px);
+  background:
+    radial-gradient(55% 80% at 0% 0%, rgba($pink-light, 0.5) 0%, rgba($pink-light, 0) 70%),
+    radial-gradient(45% 70% at 100% 100%, rgba($blue-soft, 0.4) 0%, rgba($blue-soft, 0) 70%),
+    #fff7f8;
+  overflow: clip;
+}
+
+.box-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 24px clamp(24px, 4vw, 64px);
+}
+
+.box-hero__copy {
+  @include box-reveal;
 }
 
 .box-hero__title {
   @include display-title;
   margin: 0 0 20px;
   color: $dark;
+  font-size: clamp(42px, 5.6vw, 76px);
 
   em {
     @include gradient-text;
+    padding-right: 0.06em;
   }
 }
 
 .box-hero__lead {
-  max-width: 52ch;
-  margin: 0;
-  color: $text-muted;
-  font-size: 17px;
+  max-width: 44ch;
+  margin: 0 0 28px;
+  color: lighten($dark, 25%);
+  font-size: 18px;
   line-height: 1.6;
 }
 
-// ── Perks (same cards as the home page) ────────────────────────────
+.box-hero__cta {
+  @include pill-cta;
+}
 
+// Real box photos fanned like prints on a table
+.box-hero__art {
+  position: relative;
+  display: grid;
+  height: clamp(300px, 34vw, 440px);
+  place-items: center;
+}
+
+.box-hero__disc {
+  position: absolute;
+  width: min(92%, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, $white 0%, rgba($pink-light, 0.6) 60%, rgba($pink-light, 0) 72%);
+}
+
+.box-hero__photo {
+  --rot: calc((var(--i) - 1) * 9deg);
+  --x: calc((var(--i) - 1) * 58%);
+  --y: calc((var(--i) - 1) * (var(--i) - 1) * 6%);
+  position: absolute;
+  width: clamp(150px, 17vw, 230px);
+  aspect-ratio: 4 / 5;
+  border: 6px solid $white;
+  border-radius: 22px;
+  background-color: #fbf1f3;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 30px 50px -28px rgba($pink-primary, 0.7);
+  opacity: 0;
+  transform: translate(var(--x), calc(var(--y) + 24px)) rotate(var(--rot)) scale(0.94);
+  transition:
+    opacity 600ms $ease-out,
+    transform 700ms $ease-out;
+  transition-delay: calc(120ms + var(--i) * 70ms);
+
+  // The middle box sits on top and a little forward
+  &.is-front {
+    z-index: 1;
+  }
+
+  .box-hero__art.visible & {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
+
+  .box-hero__art.visible &.is-front {
+    transform: translateY(-4%) scale(1.08);
+  }
+
+  &.is-skeleton {
+    background: linear-gradient(100deg, #fbf1f3 30%, #fff7f8 50%, #fbf1f3 70%) 0 0 / 300% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+// Perks run under both hero columns
 .box-perks {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
+  gap: 12px;
+  margin: clamp(8px, 2vw, 20px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -94,19 +153,18 @@
 .box-perk {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 20px 22px;
-  border: 1px solid rgba($dark, 0.05);
-  border-radius: $radius-lg;
-  background: linear-gradient(150deg, #fff7f8 0%, $gray-100 100%);
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba($white, 0.75);
   color: $text-muted;
   font-size: 13px;
   line-height: 1.35;
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(10px);
   transition:
-    opacity 700ms $ease-out var(--d, 0ms),
-    transform 700ms $ease-out var(--d, 0ms);
+    opacity 500ms $ease-out var(--d, 0ms),
+    transform 500ms $ease-out var(--d, 0ms);
 
   .box-perks.visible & {
     opacity: 1;
@@ -116,25 +174,25 @@
   strong {
     display: block;
     color: $dark;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
   }
 }
 
 .box-perk__icon {
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: $radius-md;
+  border-radius: $radius-sm;
   background: $white;
   color: $pink-primary;
   box-shadow: 0 8px 18px -12px rgba($pink-primary, 0.6);
 
   svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -143,34 +201,488 @@
   }
 }
 
+// ── Box list ───────────────────────────────────────────────────────
+
+.products-section {
+  padding-top: clamp(48px, 6vw, 80px);
+  scroll-margin-top: 80px;
+}
+
+.box-list-head {
+  @include box-reveal;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.box-list-head__title {
+  @include display-title;
+  margin: 0;
+  color: $dark;
+  font-size: clamp(32px, 4vw, 52px);
+
+  em {
+    @include gradient-text;
+    padding-right: 0.06em;
+  }
+}
+
+.box-list-head__note {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 9px 14px 9px 11px;
+  border-radius: $radius-pill;
+  background: #fff7f8;
+  color: $dark;
+  font-size: 13px;
+  font-weight: 700;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: $pink-primary;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.box-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// One row per box: photo · what's inside · price and button
+.box-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(180px, 22vw, 280px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+  padding: 10px clamp(18px, 3vw, 32px) 10px 10px;
+  border: 1px solid rgba($pink-primary, 0.14);
+  border-radius: $radius-lg + 6px;
+  background: $white;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 450ms $ease-out,
+    transform 450ms $ease-out,
+    border-color 200ms ease,
+    box-shadow 300ms ease;
+
+  &.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &.visible:hover {
+      border-color: rgba($pink-primary, 0.4);
+      box-shadow: 0 28px 50px -34px rgba($pink-primary, 0.6);
+
+      .box-row__image {
+        transform: scale(1.04);
+      }
+    }
+  }
+
+  &.is-out .box-row__image {
+    filter: grayscale(0.6);
+    opacity: 0.7;
+  }
+}
+
+.box-row__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: $radius-lg;
+  background: linear-gradient(160deg, #fbf1f3 0%, #f6eef1 55%, rgba($blue-soft, 0.35) 100%);
+  contain: paint;
+}
+
+.box-row__image {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: transform 320ms $ease-out;
+}
+
+.box-row__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba($pink-primary, 0.45);
+
+  svg {
+    width: 56px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  span {
+    color: rgba($dark, 0.38);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+}
+
+.box-row .out-badge {
+  top: 12px;
+  left: 12px;
+  right: auto;
+}
+
+.box-row__body {
+  min-width: 0;
+}
+
+.box-row__category {
+  margin: 0 0 4px;
+  color: $text-muted;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.box-row__name {
+  margin: 0 0 8px;
+  color: $dark;
+  font-family: $font-display;
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.box-row__desc {
+  display: -webkit-box;
+  max-width: 62ch;
+  margin: 0 0 14px;
+  overflow: hidden;
+  color: lighten($dark, 30%);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.box-row__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 7px 13px 7px 10px;
+  border-radius: $radius-pill;
+  background: #fff7f8;
+  color: $dark;
+  font-size: 13px;
+  font-weight: 600;
+
+  strong {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: $pink-primary;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.box-row__buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  text-align: right;
+}
+
+.box-row__offer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.box-row__price {
+  color: $dark;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.box-row__unit {
+  color: $text-muted;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Skeletons ──────────────────────────────────────────────────────
+
+.skeleton {
+  display: block;
+  height: 14px;
+  border-radius: $radius-sm;
+  background: linear-gradient(100deg, #fbf1f3 30%, #fff7f8 50%, #fbf1f3 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+
+  &--short {
+    width: 30%;
+    height: 11px;
+  }
+
+  &--wide {
+    width: 70%;
+  }
+}
+
+.box-row--skeleton {
+  opacity: 1;
+  transform: none;
+
+  .box-row__media {
+    border-radius: $radius-lg;
+  }
+}
+
+.box-row__skeleton-lines {
+  display: grid;
+  gap: 12px;
+  grid-column: span 2;
+
+  .skeleton:nth-child(2) {
+    width: 50%;
+    height: 22px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+// ── How ordering works ─────────────────────────────────────────────
+
+.box-steps {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: $radius-xl;
+  background: $dark;
+  color: $white;
+}
+
+.box-steps__title {
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  font-family: $font-display;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+
+  em {
+    color: $pink-light;
+    font-weight: 700;
+  }
+}
+
+.box-steps__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px clamp(20px, 3vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.box-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  color: rgba($white, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 500ms $ease-out var(--d, 0ms),
+    transform 500ms $ease-out var(--d, 0ms);
+
+  .box-steps.visible & {
+    opacity: 1;
+    transform: none;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 2px;
+    color: $white;
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.box-step__num {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: $pink-primary;
+  color: $white;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+// ── Responsive ─────────────────────────────────────────────────────
+
 @media (max-width: 900px) {
+  .box-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .box-hero__art {
+    order: -1;
+    height: clamp(240px, 56vw, 340px);
+  }
+
+  .box-hero__photo {
+    width: clamp(120px, 30vw, 190px);
+  }
+
   .box-perks {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
-  .box-perk {
-    padding: 16px 18px;
-    border-radius: 20px;
+  .box-row {
+    grid-template-columns: clamp(140px, 30vw, 220px) minmax(0, 1fr);
+    align-items: start;
+    padding: 10px;
+
+    .box-row__body {
+      padding-top: 6px;
+    }
   }
 
-  .box-perk__icon {
-    width: 42px;
-    height: 42px;
+  .box-row__buy {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 6px 4px;
+    border-top: 1px solid rgba($pink-primary, 0.1);
+    text-align: left;
+  }
+
+  .box-row__skeleton-lines {
+    grid-column: auto;
+  }
+
+  .box-steps__list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
   .box-hero__lead {
-    font-size: 15px;
+    font-size: 16px;
+  }
+
+  .box-hero__cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .box-list-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .box-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    border-radius: 24px;
+  }
+
+  .box-row__media {
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+  }
+
+  .box-row__body {
+    padding: 0 6px;
+  }
+
+  .box-row__name {
+    font-size: 20px;
+  }
+
+  .box-row__buy {
+    grid-column: auto;
+  }
+
+  .box-row__price {
+    font-size: 26px;
+  }
+
+  .box-steps {
+    margin-inline: -4px;
+    border-radius: $radius-lg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .box-hero__intro .reveal,
-  .box-hero__intro .box-hero__title .line > *,
-  .box-perk {
+  .box-hero__copy .line > *,
+  .box-hero__copy .reveal,
+  .box-list-head .line > *,
+  .box-list-head .reveal,
+  .box-perk,
+  .box-row,
+  .box-step {
     transform: none !important;
-    filter: none !important;
+  }
+
+  .box-hero__art.visible .box-hero__photo {
+    transition: opacity 300ms ease;
+  }
+
+  .box-row__image {
+    transition: none;
+  }
+
+  .skeleton,
+  .box-hero__photo.is-skeleton {
+    animation: none;
   }
 }
