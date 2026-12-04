@@ -159,6 +159,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isMenuOpen) {
+      this.closeMenu();
+    }
+  }
+
   checkScreenSize(): void {
     this.isMobile = window.innerWidth < 1200; // below this the centred logo leaves no room for the full nav
     if (!this.isMobile) {

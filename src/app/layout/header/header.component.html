@@ -176,7 +176,12 @@
     (pointerup)="onMenuPointerUp($event)"
     (pointercancel)="onMenuPointerCancel($event)">
 
-    <img class="nav-mobile__logo" src="assets/image/gilu-update.png" alt="">
+    <div class="nav-mobile__head">
+      <img class="nav-mobile__logo" src="assets/image/gilu-update.png" alt="">
+      <button type="button" class="nav-mobile__close" (click)="closeMenu()" aria-label="Cerrar menú">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
 
     <div class="mobile-search">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
