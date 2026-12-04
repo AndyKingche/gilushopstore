@@ -25,12 +25,12 @@
   text-decoration: none;
 
   // Entrance: cards rise in a cascade with tightening gaps
-  --t: calc(var(--i, 0) * 70ms - var(--i, 0) * var(--i, 0) * 4ms);
+  --t: calc(var(--i, 0) * 45ms - var(--i, 0) * var(--i, 0) * 2ms);
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(16px);
   transition:
-    opacity 800ms $ease-out var(--t),
-    transform 800ms $ease-out var(--t),
+    opacity 500ms $ease-out var(--t),
+    transform 500ms $ease-out var(--t),
     box-shadow 300ms ease;
 
   &:focus-visible {
@@ -70,7 +70,7 @@
     object-fit: contain;
     // Product shots sit on white: multiply blends that white into the tint
     mix-blend-mode: multiply;
-    transition: transform 500ms $ease-out;
+    transition: transform 320ms $ease-out;
   }
 }
 

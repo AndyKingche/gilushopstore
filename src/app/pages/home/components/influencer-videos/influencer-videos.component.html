@@ -11,7 +11,7 @@
       <p class="influencer-heading__lead reveal" style="--d: 200ms">Recomendaciones de productos y marcas disponibles en Gilú Shop.</p>
     </div>
 
-    <div class="videos-grid" appScrollAnimation [animateOnce]="true" [threshold]="0.15">
+    <div class="videos-grid" appScrollAnimation [animateOnce]="true" [threshold]="0.05">
       <article class="video-card" *ngFor="let video of videos; let i = index" [style.--i]="i" [class.is-playing]="playingVideo === i">
         <div class="video-wrapper">
           <button

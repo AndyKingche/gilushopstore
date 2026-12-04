@@ -19,18 +19,16 @@ $autoplay-ms: 6000ms;
   .line > * {
     display: inline-block;
     transform: translateY(110%);
-    transition: transform 900ms $ease-out;
+    transition: transform 600ms $ease-out;
     transition-delay: var(--d, 0ms);
   }
 
   .reveal {
     opacity: 0;
-    transform: translateY(16px);
-    filter: blur(4px);
+    transform: translateY(10px);
     transition:
-      opacity 800ms $ease-out,
-      transform 800ms $ease-out,
-      filter 800ms $ease-out;
+      opacity 500ms $ease-out,
+      transform 500ms $ease-out;
     transition-delay: var(--d, 0ms);
   }
 
@@ -42,7 +40,6 @@ $autoplay-ms: 6000ms;
     .reveal {
       opacity: 1;
       transform: none;
-      filter: none;
     }
   }
 }
@@ -86,11 +83,11 @@ $autoplay-ms: 6000ms;
 
 .home-hero__copy {
   > * {
-    animation: hero-rise 800ms $ease-out both;
+    animation: hero-rise 600ms $ease-out both;
   }
 
-  > .home-hero__lead { animation-delay: 300ms; }
-  > .home-hero__actions { animation-delay: 380ms; }
+  > .home-hero__lead { animation-delay: 220ms; }
+  > .home-hero__actions { animation-delay: 280ms; }
 
   // The headline doesn't fade: its lines slide up from a mask
   > .home-hero__title {
@@ -107,7 +104,7 @@ $autoplay-ms: 6000ms;
 
   .line > * {
     display: inline-block;
-    animation: line-up 1000ms $ease-out both;
+    animation: line-up 800ms $ease-out both;
     animation-delay: var(--d, 0ms);
   }
 
@@ -164,7 +161,7 @@ $autoplay-ms: 6000ms;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 24px 0 0;
-  animation: hero-rise 800ms 480ms $ease-out both;
+  animation: hero-rise 600ms 340ms $ease-out both;
   border-top: 1px solid rgba($pink-primary, 0.18);
   list-style: none;
 }
@@ -206,7 +203,7 @@ $autoplay-ms: 6000ms;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  animation: hero-rise 900ms 160ms $ease-out both;
+  animation: hero-rise 700ms 120ms $ease-out both;
 }
 
 // Soft disc behind the product with a slow dashed ring
@@ -225,7 +222,7 @@ $autoplay-ms: 6000ms;
     inset 0 -30px 60px rgba($pink-medium, 0.25),
     0 40px 80px -48px rgba($pink-primary, 0.55);
   transform: translate(-50%, -50%);
-  animation: orb-in 1200ms 120ms $ease-out both;
+  animation: orb-in 900ms 80ms $ease-out both;
 }
 
 .home-hero__ring {
@@ -522,9 +519,9 @@ $autoplay-ms: 6000ms;
   transform: translateX(0) rotate(0deg) scale(0.9);
   opacity: 0;
   transition:
-    transform 1000ms $ease-out,
-    opacity 600ms $ease-out;
-  transition-delay: calc(240ms + var(--i) * 90ms);
+    transform 700ms $ease-out,
+    opacity 400ms $ease-out;
+  transition-delay: calc(120ms + var(--i) * 60ms);
 
   &:nth-of-type(2) {
     z-index: 1;
